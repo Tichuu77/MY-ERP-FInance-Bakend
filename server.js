@@ -43,10 +43,6 @@ const defaultRateLimiter = createRateLimiter({
 app.use(defaultRateLimiter);
 
  
- 
-
-
-
 app.use('/api', routes);
 
 
