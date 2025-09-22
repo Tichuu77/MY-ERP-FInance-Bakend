@@ -1,0 +1,35 @@
+{
+  "name": "erp-finance-backend",
+  "version": "1.0.0",
+  "description": "ERP software",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "nodemon server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Github-codes24/ERP-Finance-backend.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Github-codes24/ERP-Finance-backend/issues"
+  },
+  "homepage": "https://github.com/Github-codes24/ERP-Finance-backend#readme",
+  "dependencies": {
+    "cloudinary": "^1.32.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "fs": "^0.0.1-security",
+    "mongodb": "^6.20.0",
+    "mongoos": "^0.0.1-security",
+    "mongoose": "^8.18.1",
+    "multer": "^2.0.2",
+    "multer-storage-cloudinary": "^4.0.0",
+    "nodemon": "^3.1.10",
+    "path": "^0.12.7"
+  }
+}
