@@ -68,6 +68,9 @@ const userSchema =  new mongoose.Schema({
         type: String,
         enum: ['active', 'inactive'],
         required: true
+     },
+     otp: {
+        type: String
      }
 })
 
