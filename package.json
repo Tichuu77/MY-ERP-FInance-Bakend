@@ -18,6 +18,7 @@
   },
   "homepage": "https://github.com/Github-codes24/ERP-Finance-backend#readme",
   "dependencies": {
+    "assert": "^2.1.0",
     "bcrypt": "^6.0.0",
     "cloudinary": "^1.32.0",
     "cors": "^2.8.5",

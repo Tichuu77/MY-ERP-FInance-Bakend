@@ -2,16 +2,16 @@
 const express = require('express');
 const setupSwaggerUI = require('./utils/apiDoc.js');
 const  { createRateLimiter }  = require('./utils/apiRateLimiter.js');
+require('dotenv').config();
 const cors = require('cors');
 const connectDB = require('./config/database.js');
 // Configure the Entity routes
 const routes =  require('./routes'); 
-// const authMiddleware = require('./middleware/authMiddleware');
+const authMiddleware = require('./middlewares/authMiddleware.js');
  
  /**
  * Starts the application on the port specified.
  */
-require('dotenv').config();
 
 connectDB();
 
@@ -29,7 +29,7 @@ app.use(cors({ origin: '*' }));
  
 // Configures the authentication middleware
 // to set the currentUser to the requests
-// app.use(authMiddleware);
+app.use(authMiddleware);
 
 // Setup the Documentation
 setupSwaggerUI(app);

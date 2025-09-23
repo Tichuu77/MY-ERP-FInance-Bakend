@@ -1,0 +1,107 @@
+const User = require("../models/user");
+const ApiResponseHandler = require("../utils/responseHandler");
+const { validEmail
+    , checkRequiredFields,
+    validPhone,
+    uniqueEmail,
+    checkUniqueForField } = require("../utils/validation");
+const Error400 = require("../errors/Error400");
+const Error404 = require("../errors/Error404");
+const { cloudinary } = require("../config/cloudinary");
+const { default: mongoose } = require("mongoose");
+ 
+
+
+const createUser = async (req, res) => {
+    try {
+        const { userName, email, password, userId, phoneNumber, role, fullName, status } = req.body;
+
+        if (!req.file || !req.file.path) {
+            throw new Error400('No image file uploaded');
+        }
+        const profileImage = req.file.path;
+
+        if (!checkRequiredFields([userName, email, password, userId, phoneNumber, role, fullName])) {
+            throw new Error400("Please enter all required fields");
+        }
+
+        if (!validEmail(email)) {
+            throw new Error400("Please enter a valid email address");
+        }
+
+        if (!validPhone(phoneNumber)) {
+            throw new Error400("Please enter a valid phone number");
+        }
+
+        if (await uniqueEmail(email, User)) {
+            throw new Error400("Email already exists");
+        }
+
+        if (await checkUniqueForField("phoneNumber",phoneNumber, User)) {
+            throw new Error400("Phone number already exists");
+        }
+
+        if (await checkUniqueForField("userId", userId, User)) {
+            throw new Error400("User ID already exists");
+        }
+
+        if(userId.length < 4 || userId.length > 10 || !userId.match(/^[a-zA-Z0-9]+$/)) {
+            throw new Error400("User ID must be alphanumeric and between 4 and 10 characters long");
+        }
+        const newUser = await User.create({
+            userName,
+            email,
+            password,
+            userId,
+            phoneNumber,
+            role,
+            fullName,
+            profileImage,
+            status
+        });
+        
+        const user = newUser.toObject();
+        
+        ApiResponseHandler.success(req, res, user, "User created successfully");
+    }
+    catch (err) {
+        console.log(err);
+        // Cleanup uploaded file if something failed
+        if (req.file && req.file.filename) {
+            try {
+                await cloudinary.uploader.destroy(req.file.filename, { resource_type: "image" });
+            } catch (cloudErr) {
+                console.error("Cloudinary cleanup failed:", cloudErr);
+            }
+        }
+        ApiResponseHandler.error(req, res, err);
+    }
+}
+
+const getUser = async (req, res) => {
+    try {
+        const userId = req.params.userId;
+        if(!userId){
+            throw new Error400("User ID is required");
+        }
+        if(!mongoose.Types.ObjectId.isValid(userId)){
+            throw new Error400("Invalid User ID");
+        }
+        
+        const user = await User.findById(userId)
+
+        if (!user) {
+            throw new Error404("User not found");
+        }
+        ApiResponseHandler.success(req, res, user.toJSON(), "User fetched successfully");
+    }
+    catch (err) {
+        ApiResponseHandler.error(req, res, err);
+    }
+}
+
+
+module.exports = {
+    createUser,
+    getUser,
+}
