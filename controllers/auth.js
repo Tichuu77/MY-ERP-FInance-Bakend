@@ -1,3 +1,4 @@
+const Error400 = require("../errors/Error400");
 const User = require("../models/user");
 const ApiResponseHandler = require("../utils/responseHandler");
 

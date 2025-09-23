@@ -100,8 +100,30 @@ const getUser = async (req, res) => {
     }
 }
 
+const getAllUsers = async (req, res) => {
+    try {
+        const users = await User.find();
+
+        const mappedUsers = users.map((user, index) => {
+            return {
+                srNo: index + 1,
+                ...user.toJSON(),
+            }
+        });
+            const response = {
+            users: mappedUsers,
+            count: users.length,
+        }  
+        ApiResponseHandler.success(req, res, response, "Users fetched successfully");
+    }
+    catch (err) {
+        ApiResponseHandler.error(req, res, err);
+    }
+}
+
 
 module.exports = {
     createUser,
     getUser,
+    getAllUsers,
 }
