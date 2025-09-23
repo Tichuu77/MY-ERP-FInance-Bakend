@@ -12,9 +12,14 @@ const validPhone = (phone) => {
     return re.test(String(phone).toLowerCase());
 }
 
-const uniqueEmail = async (email,model) => {
+const uniqueEmail = async (email,model,currentUser) => {
        const user = await model.findOne({email:email});
-       if(user) return true;
+       if(currentUser){
+        if(user && user._id.toString() === currentUser._id.toString()) return false;
+       }
+       if(user) {
+        return true;
+       }
        return false;
 }
 
@@ -24,8 +29,11 @@ const uniquePhone = async (phone,model) => {
     return false;
 }
 
-const checkUniqueForField = async (field,value,model) => {
+const checkUniqueForField = async (field,value,model,currentUser) => {
     const user = await model.findOne({[field]:value});
+    if(currentUser){
+        if(user && user._id.toString() === currentUser._id.toString()) return false;
+    }
     if(user) return true;
     return false;
 }
