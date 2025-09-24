@@ -1,3 +1,4 @@
+const Error400 = require("../errors/Error400");
 
 
 const validEmail = (email) => {
@@ -9,7 +10,7 @@ const validEmail = (email) => {
 const validPhone = (phone) => {
     if(!phone) return false;
     const re = /^\+[1-9]\d{1,14}$/; 
-    return re.test(String(phone).toLowerCase());
+    return re.test(String(phone));
 }
 
 const uniqueEmail = async (email,model,currentUser) => {
@@ -41,12 +42,83 @@ const checkUniqueForField = async (field,value,model,currentUser) => {
 const checkRequiredFields = (fields) => {
     for(const field of fields) {
         if(!field) return false;
-        if(!field.trim()) return false;
+        if (typeof field === 'string' && !field.trim()) return false;
         if(field.length === 0) return false;
     }
     return true;
 }
 
+// helper to make camelCase into readable
+const toReadable = (str) => {
+  return str
+    // insert a space before capital letters
+    .replace(/([A-Z])/g, ' $1')
+    // uppercase the first character
+    .replace(/^./, (s) => s.toUpperCase());
+};
+
+const checkAllRequiredFields = (obj) => {
+  for (const [key, value] of Object.entries(obj)) {
+    if (!value || (typeof value === 'string' && !value.trim()) || value.length === 0) {
+      throw new Error400(`${toReadable(key)} field is required`);
+    }
+  }
+  return true;
+};
 
 
-module.exports = {validEmail, validPhone,uniqueEmail, uniquePhone,checkUniqueForField,checkRequiredFields};
+const validateGst = (gst) => {
+    const re = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+    return re.test(String(gst));
+}
+
+const validateCin = (cin) => {
+    const re = /^[LU]{1}[0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/;
+    return re.test(String(cin));
+}
+
+const validateIfsc = (ifsc) => {
+    const re = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+    return re.test(String(ifsc));
+}
+
+const validatePan = (pan) => {
+    const re = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+    return re.test(String(pan));
+}
+
+const validateAadhar = (aadhar) => {
+    const re = /^[2-9]{1}[0-9]{3}[0-9]{4}[0-9]{4}$/;
+    return re.test(String(aadhar));
+}
+
+const validatePincode = (pincode) => {
+    const re = /^[1-9][0-9]{5}$/;
+    return re.test(String(pincode));
+}
+
+const validateAccountNumber = (accountNumber) => {
+    const re = /^[0-9]{9,18}$/;
+    return re.test(String(accountNumber));
+}
+
+const validateImcrCode = (imcrCode) => {
+    const re = /^[0-9]{9}$/;
+    return re.test(String(imcrCode));
+}
+module.exports = {validEmail,
+                  validPhone,
+                  uniqueEmail, 
+                  uniquePhone,
+                  checkUniqueForField,
+                  checkRequiredFields,
+                  checkAllRequiredFields,
+                  validateGst,
+                  validateCin,
+                  validateIfsc,
+                  validateAccountNumber,
+                  validatePan,
+                  validateAadhar,
+                  validatePincode,
+                  validateImcrCode,
+                };

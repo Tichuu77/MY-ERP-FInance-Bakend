@@ -9,28 +9,38 @@ cloudinary.config({
 });
 
 const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
+  cloudinary,
   params: async (req, file) => {
-    const mimetype = file && file.mimetype ? file.mimetype : "";
-    const fileType = mimetype.split("/")[0] || "image"; // default to 'image'
-    const extension = (mimetype.split("/")[1] || "jpg").toLowerCase();
+    const mimetype = file?.mimetype || "";
+    let resourceType = "raw"; // default for documents
+
+    if (mimetype.startsWith("image/")) {
+      resourceType = "image";
+    } else if (mimetype.startsWith("video/")) {
+      resourceType = "video";
+    } else {
+      resourceType = "raw"; // pdf, docx, xlsx, etc.
+    }
+
+    const extension = mimetype.split("/")[1] || "bin";
 
     return {
       folder: "erp-finance",
-      resource_type: fileType,
+      resource_type: resourceType,
       format: extension,
       use_filename: true,
-      unique_filename: true, // ensure new uploaded image is used
+      unique_filename: true,
       transformation:
-        fileType === "image"
+        resourceType === "image"
           ? [
-              { width: 1000, crop: "limit" }, // avoid upscaling
+              { width: 1000, crop: "limit" },
               { quality: "auto" },
               { fetch_format: "auto" },
             ]
-          : undefined, // apply video transformations at delivery time
+          : undefined,
     };
   },
 });
+
 
 module.exports = { cloudinary, storage };

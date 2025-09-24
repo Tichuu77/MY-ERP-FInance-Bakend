@@ -10,18 +10,13 @@ const userSchema =  new mongoose.Schema({
      userName: {
         type: String,
         required: true,
+        trim: true,
         maxlength: 20
      },
      email:{
         type: String,
         required: true,
         unique: true,
-        validate:{
-            validator: function(v){
-                return /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/.test(v.toLowerCase());
-            },
-            message: 'Please enter a valid email address'
-        }
      },
      password:{
         type: String,
@@ -33,7 +28,8 @@ const userSchema =  new mongoose.Schema({
      },
      fullName:{
         type: String,
-
+        required: true,
+        trim: true,
      },
      userId: {
         type: String,
@@ -41,23 +37,11 @@ const userSchema =  new mongoose.Schema({
         unique: true,
         maxlength: 10,
         minlength: 4,
-        validate: {
-            validator: function(v){
-                return /^[a-zA-Z0-9]+$/.test(v);
-            },
-            message: 'User ID must be alphanumeric'
-        }
      },
      phoneNumber:{
         type: String,
         unique: true,
         required: true,
-        validate: {
-            validator: function(v){
-                 return /^\+[1-9]\d{1,14}$/.test(v);
-            },
-            message: 'Please enter a valid phone number'
-        }
      },
      role:{
         type: String,

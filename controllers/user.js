@@ -1,10 +1,10 @@
 const User = require("../models/user");
 const ApiResponseHandler = require("../utils/responseHandler");
-const { validEmail
-    , checkRequiredFields,
+const { validEmail,
     validPhone,
     uniqueEmail,
-    checkUniqueForField } = require("../utils/validation");
+    checkUniqueForField, 
+    checkAllRequiredFields} = require("../utils/validation");
 const Error400 = require("../errors/Error400");
 const Error404 = require("../errors/Error404");
 const { cloudinary } = require("../config/cloudinary");
@@ -22,9 +22,18 @@ const createUser = async (req, res) => {
         }
         const profileImage = req.file.path;
 
-        if (!checkRequiredFields([userName, email, password, userId, phoneNumber, role, fullName, status,joiningDate])) {
-            throw new Error400("Please enter all required fields");
-        }
+        checkAllRequiredFields({
+            userName,
+            email,
+            password,
+            userId,
+            phoneNumber,
+            role,
+            fullName,
+            profileImage,
+            status,
+            joiningDate
+        });
 
         if (!validEmail(email)) {
             throw new Error400("Please enter a valid email address");

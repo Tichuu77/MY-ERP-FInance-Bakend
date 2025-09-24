@@ -23,6 +23,11 @@ class Permissions {
         id: 'userRead',
         allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
+
+      ourCompanyCreate: {
+        id: 'ourCompanyCreate',
+        allowedRoles: [roles.financeManager],
+      },
         
     };
   }
