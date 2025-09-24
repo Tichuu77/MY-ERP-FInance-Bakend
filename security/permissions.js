@@ -28,6 +28,14 @@ class Permissions {
         id: 'ourCompanyCreate',
         allowedRoles: [roles.financeManager],
       },
+      ourCompanyRead: {
+        id: 'ourCompanyRead',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+      ourCompanyEdit: {
+        id: 'ourCompanyEdit',
+        allowedRoles: [roles.financeManager],
+      },
         
     };
   }

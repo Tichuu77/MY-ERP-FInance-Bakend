@@ -120,4 +120,22 @@ const addCompany = async (req, res) => {
     }
 }
 
-module.exports = { addCompany }
+const getCompanies = async (req, res) => {
+    try{
+        const search = req.query.search;
+        const companies = await OurCompanies.find({companyBranchLocation: new RegExp(search, 'i')});
+        const count = companies.length;
+
+        const response = {
+            companies,
+            count
+        }
+        ApiResponseHandler.success(req, res, response, "Companies fetched successfully");
+    }
+    catch(err){
+        console.log(err);
+        ApiResponseHandler.error(req, res, err);
+    }
+}
+
+module.exports = { addCompany,getCompanies};
