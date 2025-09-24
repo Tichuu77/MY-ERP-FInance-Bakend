@@ -76,13 +76,13 @@ const createUser = async (req, res) => {
         ApiResponseHandler.success(req, res, user, "User created successfully");
     }
     catch (err) {
-        console.log(err);
+       if(process.env.NODE_ENV === "development") console.log(err);
         // Cleanup uploaded file if something failed
         if (req.file && req.file.filename) {
             try {
                 await cloudinary.uploader.destroy(req.file.filename, { resource_type: "image" });
             } catch (cloudErr) {
-                console.error("Cloudinary cleanup failed:", cloudErr);
+               if(process.env.NODE_ENV === "development") console.error("Cloudinary cleanup failed:", cloudErr);
             }
         }
         ApiResponseHandler.error(req, res, err);
@@ -107,6 +107,7 @@ const getUser = async (req, res) => {
         ApiResponseHandler.success(req, res, user.toJSON(), "User fetched successfully");
     }
     catch (err) {
+        if(process.env.NODE_ENV === "development") console.log(err);
         ApiResponseHandler.error(req, res, err);
     }
 }
@@ -128,6 +129,7 @@ const getAllUsers = async (req, res) => {
         ApiResponseHandler.success(req, res, response, "Users fetched successfully");
     }
     catch (err) {
+        if(process.env.NODE_ENV === "development") console.log(err);
         ApiResponseHandler.error(req, res, err);
     }
 }
@@ -216,13 +218,13 @@ const updateUser = async (req, res) => {
         ApiResponseHandler.success(req, res, user, "User updated successfully");
     }
     catch (err) {
-        console.log(err);
+       if(process.env.NODE_ENV === "development") console.log(err);
         // Cleanup uploaded file if something failed
         if (req.file && req.file.filename) {
             try {
                 await cloudinary.uploader.destroy(req.file.filename, { resource_type: "image" });
             } catch (cloudErr) {
-                console.error("Cloudinary cleanup failed:", cloudErr);
+                if(process.env.NODE_ENV === "development") console.error("Cloudinary cleanup failed:", cloudErr);
             }
         }
         ApiResponseHandler.error(req, res, err);

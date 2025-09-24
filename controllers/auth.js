@@ -24,7 +24,7 @@ const login = async (req, res) => {
 
    }
    catch(err){
-    console.log(err);
+    if (process.env.NODE_ENV === "development") console.log(err);
     ApiResponseHandler.error(req, res, err);
    }
 };
@@ -54,7 +54,7 @@ const sendPasswordResetEmail = async (req, res) => {
 
     ApiResponseHandler.success(req, res, null, "Password reset email sent successfully");
   } catch (err) {
-    console.log(err);
+    if (process.env.NODE_ENV === "development") console.log(err);
     ApiResponseHandler.error(req, res, err);
   }
 
@@ -87,7 +87,7 @@ const verifyOtp = async (req, res) => {
 
     ApiResponseHandler.success(req, res, null, "OTP verified successfully");
   } catch (err) {
-    console.log(err);
+    if (process.env.NODE_ENV === "development") console.log(err);
     ApiResponseHandler.error(req, res, err);
   }
 }
@@ -129,7 +129,7 @@ const resetPassword = async (req, res) => {
 
     ApiResponseHandler.success(req, res, null, "Password reset successful");
   } catch (err) {
-    console.log(err);
+    if (process.env.NODE_ENV === "development") console.log(err);
     ApiResponseHandler.error(req, res, err);
   }
 }

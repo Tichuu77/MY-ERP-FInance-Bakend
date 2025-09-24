@@ -109,13 +109,13 @@ const addCompany = async (req, res) => {
         ApiResponseHandler.success(req, res, ourCompany.toJSON(), "Company added successfully");
     }
     catch (err) {
-        console.log(err);
+       if(process.env.NODE_ENV === "development") console.log(err);
         if (req.files) {
             try {
                 await Promise.all((req.files.map(async (file) => await cloudinaryServices.deleteFromCloudinary(file?.path))));
             }
             catch (e) {
-                console.log(e);
+                if (process.env.NODE_ENV === "development") console.log(e);
             }
         }
         ApiResponseHandler.error(req, res, err);
@@ -135,7 +135,7 @@ const getCompanies = async (req, res) => {
         ApiResponseHandler.success(req, res, response, "Companies fetched successfully");
     }
     catch (err) {
-        console.log(err);
+        if(process.env.NODE_ENV === "development") console.log(err);
         ApiResponseHandler.error(req, res, err);
     }
 }
@@ -157,7 +157,7 @@ const getCompany = async (req, res) => {
         ApiResponseHandler.success(req, res, company.toJSON(), "Company fetched successfully");
     }
     catch (err) {
-        console.log(err);
+       if(process.env.NODE_ENV === "development") console.log(err);
         ApiResponseHandler.error(req, res, err);
     }
 }

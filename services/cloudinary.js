@@ -31,7 +31,7 @@ static async deleteFromCloudinary(fileUrl) {
 
     return { success: result.result === "ok", result };
   } catch (error) {
-    console.error(error);
+    if (process.env.NODE_ENV === "development") console.error(error);
     return { success: false, result: error };
   }
 }
