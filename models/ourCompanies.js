@@ -23,14 +23,12 @@ const ourCompaniesSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
-    typesOfDocuments: [
-        {
-        type:  String,
+    typesOfDocuments: {
+        type:[String],
         required: true,
         max: 6,
         min: 1
-        }
-    ],
+    },
     contactPersonName: {
         type: String,
         required: true,
@@ -62,14 +60,12 @@ const ourCompaniesSchema = new mongoose.Schema({
         required: true,
         trim: true,
     },
-    documents: [
-        {
-        type:  String,
+    documents: {
+        type:[String],
         required: true,
         max: 6,
         min: 1
-        }
-    ],
+    },
     bankName: {
         type: String,
         required: true,

@@ -1,8 +1,10 @@
 const OurCompanies = require("../models/ourCompanies");
 const { checkAllRequiredFields, validateGst, validateCin, validPhone, checkUniqueForField, validateAccountNumber, validatePincode, validEmail, validateIfsc, validateImcrCode } = require("../utils/validation");
 const Error400 = require("../errors/Error400");
+const Error404 = require("../errors/Error404");
 const ApiResponseHandler = require("../utils/responseHandler");
 const cloudinaryServices = require("../services/cloudinary");
+const { default: mongoose } = require("mongoose");
 
 const addCompany = async (req, res) => {
     try {
@@ -138,4 +140,26 @@ const getCompanies = async (req, res) => {
     }
 }
 
-module.exports = { addCompany,getCompanies};
+const getCompany = async (req, res) => {
+    try{
+        const id = req.params.id;
+        if(!id){
+            throw new Error400("Company ID is required");
+        }
+        if(!mongoose.Types.ObjectId.isValid(id)){
+            throw new Error400("Invalid Company ID");
+        }
+        const company = await OurCompanies.findById(id);
+
+        if(!company){
+            throw new Error404("Company not found");
+        }
+        ApiResponseHandler.success(req, res, company.toJSON(), "Company fetched successfully");
+    }
+    catch(err){
+        console.log(err);
+        ApiResponseHandler.error(req, res, err);
+    }
+}
+
+module.exports = { addCompany,getCompanies,getCompany};

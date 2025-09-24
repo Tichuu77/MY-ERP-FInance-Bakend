@@ -7,4 +7,6 @@ module.exports = (routes) => {
     routes.post('/ourCompanies',(req,res,next)=> check(req, res, next, Permissions.values.ourCompanyCreate),upload.array('documents',6) ,require('../controllers/ourCompanies').addCompany);
 
     routes.get('/ourCompanies', (req,res,next)=> check(req, res, next, Permissions.values.ourCompanyRead), require('../controllers/ourCompanies').getCompanies);
+
+    routes.get('/ourCompanies/:id', (req,res,next)=> check(req, res, next, Permissions.values.ourCompanyRead), require('../controllers/ourCompanies').getCompany);
 }
