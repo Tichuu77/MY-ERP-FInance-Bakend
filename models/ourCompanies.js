@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
  
 
 const ourCompaniesSchema = new mongoose.Schema({
-    company:{
+    companyName:{
      type:String,
      required:true,
      enum:['surgisol','envirosolution','unisol','ignitesphere'],
@@ -124,7 +124,7 @@ ourCompaniesSchema.toJSON = function () {
     return object;
 };
 
-ourCompaniesSchema.index({ company: 1, companyBranchLocation: 1 });
+ourCompaniesSchema.index({ companyName: 1, companyBranchLocation: 1 });
 
 
 
