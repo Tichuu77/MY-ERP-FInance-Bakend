@@ -6,7 +6,7 @@
 class Permissions {
   static get values() {
     return {
-     
+     // User Permissions
       userEdit: {
         id: 'userEdit',
         allowedRoles: [roles.financeManager],
@@ -24,6 +24,7 @@ class Permissions {
         allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
 
+      // OurCompany Permissions
       ourCompanyCreate: {
         id: 'ourCompanyCreate',
         allowedRoles: [roles.financeManager],
@@ -35,6 +36,12 @@ class Permissions {
       ourCompanyEdit: {
         id: 'ourCompanyEdit',
         allowedRoles: [roles.financeManager],
+      },
+     
+      // Invoice Permissions
+      createInvoice: {
+        id: 'createInvoice',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
         
     };

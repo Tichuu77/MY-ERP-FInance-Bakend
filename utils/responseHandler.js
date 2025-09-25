@@ -21,19 +21,28 @@ static error(req, res, error, message) {
   }
 
   // Handle mongoose validation errors
-  if (error.name === "ValidationError") {
-    statusCode = 400;
-    let errors = {};
-    for (let field in error.errors) {
-      const e = error.errors[field];
-      // Convert camelCase -> readable
-      const fieldName = field.replace(/([A-Z])/g, " $1").replace(/^./, s => s.toUpperCase());
-      errors[field] = e.kind === "enum"
+ // inside ApiResponseHandler.error
+if (error.name === "ValidationError") {
+  statusCode = 400;
+  let errors = [];
+  for (let field in error.errors) {
+    const e = error.errors[field];
+    const fieldName = field
+      .replace(/([A-Z])/g, " $1")
+      .replace(/^./, (s) => s.toUpperCase());
+
+    const msg =
+      e.kind === "enum"
         ? `${fieldName} must be one of: ${e.properties.enumValues.join(", ")}`
         : e.message.replace(`Path \`${field}\``, fieldName);
-    }
-    finalMessage = Object.values(errors).join(" | ");
+
+    errors.push(msg);
   }
+
+  // ⬇️ Take only the first error
+  finalMessage = errors[0];
+}
+
 
   // Handle unique index error (E11000)
   if (error.code === 11000) {

@@ -1,0 +1,98 @@
+const Error400 = require("../../../errors/Error400");
+const { validatePincode , validPhone, validEmail} = require("../../../utils/validation");
+
+const validateInvoiceDetails = (invoiceDetails) => {
+  if (!invoiceDetails) throw new Error400("Invoice details are required");
+  if (!invoiceDetails.invoiceDate) throw new Error400("Invoice date is required");
+  if (!invoiceDetails.companyName) throw new Error400("Company name is required");
+  return true;
+};
+
+const validateCustomerDetails = (customerDetails) => {
+  if (!customerDetails) throw new Error400("Customer details are required");
+  if (!customerDetails.customerName) throw new Error400("Customer name is required");
+  if (!customerDetails.customerCode) throw new Error400("Customer code is required");
+  if (!customerDetails.billingAddress) throw new Error400("Billing address is required");
+    if(!customerDetails.billingPincode)  throw new Error400("Billing pincode is required");
+  if(!validatePincode(customerDetails.billingPincode)) throw new Error400("Invalid billing pincode");
+  if (!customerDetails.shippingAddress) throw new Error400("Shipping address is required");
+  if(!customerDetails.shippingPincode)  throw new Error400("Shipping pincode is required");
+  if(!validatePincode(customerDetails.shippingPincode)) throw new Error400("Invalid shipping pincode");
+  if (!customerDetails.phoneNumber)  throw new Error400("Phone number is required");
+    if(!validPhone(customerDetails.phoneNumber)) throw new Error400("Invalid phone number");
+  if (!customerDetails.emailId) throw new Error400("Email is required");
+    if(!validEmail(customerDetails.emailId)) throw new Error400("Invalid email");
+  if (!customerDetails.contactPersonName) throw new Error400("Contact person name is required");
+  if (!customerDetails.contactPersonDesignation) throw new Error400("Contact person designation is required");
+  if (!customerDetails.contactPersonEmailId) throw new Error400("Contact person email is required");
+    if(!validEmail(customerDetails.contactPersonEmailId)) throw new Error400("Invalid contact person email");
+  if (!customerDetails.contactPersonCellPhoneNo) throw new Error400("Contact person cell phone number is required");
+    if(!validPhone(customerDetails.contactPersonCellPhoneNo)) throw new Error400("Invalid contact person cell phone number");
+  return true;
+};
+
+const validateProductDetails = (products) => {
+  if (!products || !Array.isArray(products) || products.length === 0) {
+    throw new Error400("At least one product is required");
+  }
+
+  products.forEach((p, index) => {
+    if (!p.srNo) throw new Error400(`Product #${index + 1}: SrNo is required`);
+    if (!p.productName) throw new Error400(`Product #${index + 1}: Product name is required`);
+    if (!p.productCode) throw new Error400(`Product #${index + 1}: Product code is required`);
+    if (!p.hsnCode) throw new Error400(`Product #${index + 1}: HSN code is required`);
+    if (!p.purchaseOrderNumber) throw new Error400(`Product #${index + 1}: Purchase order number is required`);
+    if (!p.orderQuantity) throw new Error400(`Product #${index + 1}: Order quantity is required`);
+    if (!p.unitOfMeasure) throw new Error400(`Product #${index + 1}: Unit of measure is required`);
+    if (!p.totalAmount) throw new Error400(`Product #${index + 1}: Total amount is required`);
+  });
+  return true;
+};
+
+const validatePricingDetails = (pricingDetails) => {
+  if (!pricingDetails) throw new Error400("Pricing details are required");
+
+  if (!pricingDetails.orderQuantity) throw new Error400("Order quantity is required");
+  if (!pricingDetails.totalOrderValueWithoutGST) throw new Error400("Total order value without GST is required");
+  if (!pricingDetails.discountOffered) throw new Error400("Discount offered field is required");
+  if (pricingDetails.discount === undefined) throw new Error400("Discount is required");
+  if (!pricingDetails.gstApplicable) throw new Error400("GST applicable is required");
+  if (!pricingDetails.finalAmountIncludingGST) throw new Error400("Final amount including GST is required");
+  
+  return true;
+};
+
+const validateApprovalForm = (approvalForm) => {
+  if (!approvalForm) throw new Error400("Approval form is required");
+
+  if (!approvalForm.name) throw new Error400("Approver name is required");
+  if (!approvalForm.designation) throw new Error400("Approver designation is required");
+  if (!approvalForm.receivedVia) throw new Error400("Received via is required");
+  if (!approvalForm.contactNumber) throw new Error400("Contact number is required");
+  if (!validPhone(approvalForm.contactNumber)) throw new Error400("Invalid contact number");
+  if (!approvalForm.date) throw new Error400("Approval date is required");
+  if (!approvalForm.approvalReceivedByName) throw new Error400("Approval received by name is required");
+  if (!approvalForm.uploadedProof) throw new Error400("Uploaded proof is required");
+  if (!approvalForm.status) throw new Error400("Approval status is required");
+  if (!approvalForm.reason) throw new Error400("Approval reason is required");
+  return true;
+};
+
+const validateEWayBillDetails = (eway) => {
+  if (!eway) throw new Error400("E-Way Bill details are required");
+
+  if (!eway.eWayBillNumber) throw new Error400("E-Way Bill number is required");
+  if (!eway.eWayBillDate) throw new Error400("E-Way Bill date is required");
+  if (!eway.eWayBillLink) throw new Error400("E-Way Bill link is required");
+  if (!eway.eWayBillUploaded) throw new Error400("E-Way Bill upload is required");
+  return true;
+};
+
+module.exports = {
+  validateInvoiceDetails,
+  validateCustomerDetails,
+  validateProductDetails,
+  validatePricingDetails,
+  validateApprovalForm,
+  validateEWayBillDetails,
+};

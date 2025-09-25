@@ -1,12 +1,13 @@
 const ApiResponseHandler = require("../utils/responseHandler");
 const PermissionChecker = require("./permissionChecker");
 
-
-module.exports = (req, res, next, permission) => {
+module.exports = (permission) => {
+  return (req, res, next) => {
     try {
-        new PermissionChecker(req, res, next).validateHas(permission);
-        next();
+      new PermissionChecker(req, res, next).validateHas(permission);
+      next();
     } catch (err) {
-        ApiResponseHandler.error(req, res, err);
+      ApiResponseHandler.error(req, res, err);
     }
-}
+  };
+};
