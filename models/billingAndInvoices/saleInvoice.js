@@ -125,6 +125,18 @@ const saleInvoiceSchema = new mongoose.Schema({
             type: Number,
             required: true
         },
+        sgst: {
+            type: Number,
+            required: true
+        },
+        cgst: {
+            type: Number,
+            required: true
+        },
+        igst: {
+            type: Number,
+            required: true
+        },
         finalAmountIncludingGST: {
             type: Number,
             required: true
