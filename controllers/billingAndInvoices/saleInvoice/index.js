@@ -148,9 +148,70 @@ const getInvoice = async (req, res) => {
     }
 }
 
+const getGeneratedInvoice = async (req, res) => {
+    try {
+        const {id} = req.params
+        if (!id) {
+            throw new Error400("Invoice ID is required");
+        }
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw new Error400("Invalid Invoice ID");
+        }
+        const saleInvoice = await SaleInvoice.findById(id)
+
+        if (!saleInvoice) {
+            throw new Error404("Invoice not found");
+        }
+        
+        const response = {
+            addressDetails:{ billingAddress: saleInvoice.invoiceDetails.billingAddress, shippingAddress: saleInvoice.invoiceDetails.shippingAddress },
+            invoiceAndDeliveryDetails: { 
+                invoiceNumber: saleInvoice.invoiceDetails.invoiceNumber, 
+                invoiceDate: saleInvoice.invoiceDetails.invoiceDate, 
+                deliveryNoteDate: saleInvoice.invoiceDetails.deliveryNoteDate || null,
+                deliveryNote: saleInvoice.invoiceDetails.deliveryNote || null,
+                produceBy: saleInvoice.invoiceDetails.produceBy || null,
+                dispatchedBy: saleInvoice.invoiceDetails.dispatchedBy || null,
+                dispatchedDate: saleInvoice.invoiceDetails.dispatchedDate || null,
+                buyersOrderName: saleInvoice.invoiceDetails.buyersOrderName || null,
+             },
+            productDetails: saleInvoice.productDetails.map((product )=>{
+                return {
+                    srNo: product.srNo,
+                    descriptionOfGoods: {
+                        productName: product.productName,
+                        productCode: product.productCode
+                    },
+                    hsnCode: product.hsnCode,
+                    rate: product.rate || 0 ,
+                    cgst: product.cgst || 'NA',
+                    sgst: product.sgst || 'NA',
+                    igst: product.igst || 'NA',
+                    purchaseOrderNumber: product.purchaseOrderNumber,
+                    quantity: product.orderQuantity,
+                    unitOfMeasure: product.unitOfMeasure,
+                    amount: product.totalAmount,
+                }
+            }),
+            totalAmount: saleInvoice.pricingDetails.totalAmountIncludingGST,
+            approvalFormDetails: saleInvoice.approvalForm,
+            _id: saleInvoice._id
+        }
+        if (!saleInvoice) {
+            throw new Error404("Invoice not found");
+        }
+        ApiResponseHandler.success(req, res, saleInvoice.toJSON(), "Invoice fetched successfully");
+    }
+    catch (error) {
+        if (process.env.NODE_ENV === "development") console.log(error);
+        ApiResponseHandler.error(req, res, error);
+    }
+}
+
 module.exports = {
     createInvoice,
     updateInvoice,
     getInvoice,
-    getAllInvoices
+    getAllInvoices,
+    getGeneratedInvoice
 }

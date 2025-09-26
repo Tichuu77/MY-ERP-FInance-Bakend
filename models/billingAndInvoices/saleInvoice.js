@@ -15,7 +15,26 @@ const saleInvoiceSchema = new mongoose.Schema({
             type: String,
             required: true,
             enum: ['surgisol', 'envirosolution', 'unisol', 'ignitesphere']
+        },
+        deliveryNote: {
+            type: String
+        },
+        deliveryNoteDate:{
+            type: Date,
+        },
+        produceBy: {
+            type: String,
+        },
+        dispatchedBy:{
+            type: String,
+        },
+        dispatchedDate:{
+            type: Date
+        },
+        buyersOrderName:{
+            type: String
         }
+
     },
     customerDetails: {
         customerName: {
@@ -77,6 +96,10 @@ const saleInvoiceSchema = new mongoose.Schema({
             type: String,
             required: true
         },
+        rate: {
+            type: Number,
+            required: true
+        },
         productCode: {
             type: String,
             required: true
@@ -95,6 +118,18 @@ const saleInvoiceSchema = new mongoose.Schema({
         },
         unitOfMeasure: {
             type: String,
+            required: true
+        },
+        cgst: {
+            type: Number,
+            required: true
+        },
+        sgst: {
+            type: Number,
+            required: true
+        },
+        igst: {
+            type: Number,
             required: true
         },
         totalAmount: {

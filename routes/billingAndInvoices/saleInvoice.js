@@ -40,4 +40,10 @@ router.get(
   controller.getInvoice
 );
 
+router.get(
+  '/generated/:id',
+  check(Permissions.values.getInvoice),
+  controller.getGeneratedInvoice
+);
+
 module.exports = () => router;
