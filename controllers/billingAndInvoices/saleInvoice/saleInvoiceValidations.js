@@ -40,10 +40,16 @@ const validateProductDetails = (products) => {
     if (!p.srNo) throw new Error400(`Product #${index + 1}: SrNo is required`);
     if (!p.productName) throw new Error400(`Product #${index + 1}: Product name is required`);
     if (!p.productCode) throw new Error400(`Product #${index + 1}: Product code is required`);
+    if (!p.rate) throw new Error400(`Product #${index + 1}: Rate is required`);
     if (!p.hsnCode) throw new Error400(`Product #${index + 1}: HSN code is required`);
     if (!p.purchaseOrderNumber) throw new Error400(`Product #${index + 1}: Purchase order number is required`);
     if (!p.orderQuantity) throw new Error400(`Product #${index + 1}: Order quantity is required`);
     if (!p.unitOfMeasure) throw new Error400(`Product #${index + 1}: Unit of measure is required`);
+    if (p.igst === undefined || p.igst === null) throw new Error400(`Product #${index + 1}: IGST is required`);
+    if (p.cgst === undefined || p.cgst === null) throw new Error400(`Product #${index + 1}: CGST is required`);
+    if (p.sgst === undefined || p.sgst === null) throw new Error400(`Product #${index + 1}: SGST is required`);
+    if (p.igst <0 || p.cgst <0 || p.sgst <0) throw new Error400(`Product #${index + 1}: GST cannot be negative`);
+    if (p.igst>0 && (p.cgst>0 || p.sgst>0)) throw new Error400(`Product #${index + 1}: Only one tax can be applicable at a time - either IGST or CGST and SGST`);
     if (!p.totalAmount) throw new Error400(`Product #${index + 1}: Total amount is required`);
   });
   return true;

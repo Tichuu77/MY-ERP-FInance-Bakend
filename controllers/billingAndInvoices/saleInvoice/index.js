@@ -32,6 +32,14 @@ const createInvoice = async (req, res) => {
 
     } catch (error) {
         if (process.env.NODE_ENV === "development") console.log(error);
+        if(req.files){
+            if(req.files.uploadedProof?.length > 0){
+                await cloudinaryServices.deleteFromCloudinary(req.files.uploadedProof[0]?.path);
+            }
+            if(req.files.eWayBillUploaded?.length > 0){
+                await cloudinaryServices.deleteFromCloudinary(req.files.eWayBillUploaded[0]?.path);
+            }
+        }
         ApiResponseHandler.error(req, res, error);
     }
 }
@@ -99,6 +107,14 @@ const updateInvoice = async (req, res) => {
     }
     catch (error) {
         if (process.env.NODE_ENV === "development") console.log(error);
+        if(req.files){
+            if(req.files.uploadedProof?.length > 0){
+                await cloudinaryServices.deleteFromCloudinary(req.files.uploadedProof[0]?.path);
+            }
+            if(req.files.eWayBillUploaded?.length > 0){
+                await cloudinaryServices.deleteFromCloudinary(req.files.eWayBillUploaded[0]?.path);
+            }
+        }
         ApiResponseHandler.error(req, res, error);
     }
 }
