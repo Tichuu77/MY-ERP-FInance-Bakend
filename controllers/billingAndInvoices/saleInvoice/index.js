@@ -1,7 +1,7 @@
-const SaleInvoice = require("../../models/billingAndInvoices/saleInvoice");
-const ApiResponseHandler = require("../../utils/responseHandler");
-const validations = require("./utils/saleInvoiceValidations");
-const {generateInvoiceNumber}= require("./utils/saleInvoiceUtils");
+const SaleInvoice = require("../../../models/billingAndInvoices/saleInvoice");
+const ApiResponseHandler = require("../../../utils/responseHandler");
+const validations = require("./saleInvoiceValidations");
+const {generateInvoiceNumber}= require("./saleInvoiceUtils");
 
 
 const createInvoice = async (req, res) => {
