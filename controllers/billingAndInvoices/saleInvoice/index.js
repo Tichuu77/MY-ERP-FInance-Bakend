@@ -164,7 +164,7 @@ const getGeneratedInvoice = async (req, res) => {
         }
         
         const response = {
-            addressDetails:{ billingAddress: saleInvoice.invoiceDetails.billingAddress, shippingAddress: saleInvoice.invoiceDetails.shippingAddress },
+            addressDetails:{ billingAddress: saleInvoice.customerDetails.billingAddress, shippingAddress: saleInvoice.customerDetails.shippingAddress },
             invoiceAndDeliveryDetails: { 
                 invoiceNumber: saleInvoice.invoiceDetails.invoiceNumber, 
                 invoiceDate: saleInvoice.invoiceDetails.invoiceDate, 
@@ -197,10 +197,8 @@ const getGeneratedInvoice = async (req, res) => {
             approvalFormDetails: saleInvoice.approvalForm,
             _id: saleInvoice._id
         }
-        if (!saleInvoice) {
-            throw new Error404("Invoice not found");
-        }
-        ApiResponseHandler.success(req, res, saleInvoice.toJSON(), "Invoice fetched successfully");
+  
+        ApiResponseHandler.success(req, res,  response, "Invoice fetched successfully");
     }
     catch (error) {
         if (process.env.NODE_ENV === "development") console.log(error);
