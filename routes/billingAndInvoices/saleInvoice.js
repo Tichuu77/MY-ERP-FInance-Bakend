@@ -28,4 +28,16 @@ router.put(
   controller.updateInvoice
 );
 
+router.get(
+  '',
+  check(Permissions.values.getInvoice),
+  controller.getAllInvoices
+);
+
+router.get(
+  '/:id',
+  check(Permissions.values.getInvoice),
+  controller.getInvoice
+);
+
 module.exports = () => router;

@@ -102,7 +102,55 @@ const updateInvoice = async (req, res) => {
         ApiResponseHandler.error(req, res, error);
     }
 }
+
+const getAllInvoices = async (req, res) => {
+    try {
+        const invoices = await SaleInvoice.find({});
+        const response = invoices.map((invoice, index) => {
+            let obj = {
+                srNo: index + 1,
+                invoiceNumber: invoice.invoiceDetails.invoiceNumber,
+                invoiceDate: invoice.invoiceDetails.invoiceDate,
+                customerName: invoice.customerDetails.customerName,
+                customerCode: invoice.customerDetails.customerCode,
+                productsNames: invoice.productDetails.map(product => product.productName),
+                amount: invoice.pricingDetails.totalAmountIncludingGST,
+                _id: invoice._id
+            }
+            return obj
+        } )
+        ApiResponseHandler.success(req, res, response, "Invoices fetched successfully");
+    }
+    catch (error) {
+        if (process.env.NODE_ENV === "development") console.log(error);
+        ApiResponseHandler.error(req, res, error);
+    }
+}
+
+const getInvoice = async (req, res) => {
+    try{
+        const { id } = req.params
+        if (!id) {
+            throw new Error400("Invoice ID is required");
+        }
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw new Error400("Invalid Invoice ID");
+        }
+        const saleInvoice = await SaleInvoice.findById(id)
+        if (!saleInvoice) {
+            throw new Error404("Invoice not found");
+        }
+        ApiResponseHandler.success(req, res, saleInvoice.toJSON(), "Invoice fetched successfully");
+    }
+    catch (error) {
+        if (process.env.NODE_ENV === "development") console.log(error);
+        ApiResponseHandler.error(req, res, error);
+    }
+}
+
 module.exports = {
     createInvoice,
-    updateInvoice
+    updateInvoice,
+    getInvoice,
+    getAllInvoices
 }
