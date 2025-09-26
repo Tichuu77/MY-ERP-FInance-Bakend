@@ -18,4 +18,14 @@ router.post(
   controller.createInvoice
 );
 
+router.put(
+  '/:id',
+  check(Permissions.values.updateInvoice),
+  upload.fields([
+    { name: 'uploadedProof', maxCount: 1 },
+    { name: 'eWayBillUploaded', maxCount: 1 }
+  ]),
+  controller.updateInvoice
+);
+
 module.exports = () => router;

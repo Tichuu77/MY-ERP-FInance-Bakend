@@ -43,6 +43,11 @@ class Permissions {
         id: 'createInvoice',
         allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
+
+      updateInvoice: {
+        id: 'updateInvoice',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
         
     };
   }

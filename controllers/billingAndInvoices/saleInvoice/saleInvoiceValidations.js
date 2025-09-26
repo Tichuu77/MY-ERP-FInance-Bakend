@@ -57,9 +57,9 @@ const validatePricingDetails = (pricingDetails) => {
   if (!pricingDetails.discountOffered) throw new Error400("Discount offered field is required");
   if (pricingDetails.discount === undefined) throw new Error400("Discount is required");
   if (!pricingDetails.gstApplicable) throw new Error400("GST applicable is required");
-  if(!pricingDetails.sgst) throw new Error400("SGST is required");
-  if(!pricingDetails.cgst) throw new Error400("CGST is required");
-  if(!pricingDetails.igst) throw new Error400("IGST is required");
+  if( pricingDetails.sgst === undefined ||  pricingDetails.sgst ===  null) throw new Error400("SGST is required");
+  if( pricingDetails.cgst === undefined ||  pricingDetails.cgst ===  null) throw new Error400("CGST is required");
+  if( pricingDetails.igst === undefined ||  pricingDetails.igst ===  null) throw new Error400("IGST is required");
   if(pricingDetails.igst >0 && (pricingDetails.cgst >0 || pricingDetails.sgst >0)) throw new Error400("Only one tax can be applicable at a time - either IGST or CGST and SGST");
   if(pricingDetails.gstApplicable <0 || pricingDetails.igst <0 || pricingDetails.cgst <0 || pricingDetails.sgst <0) throw new Error400("GST, IGST, CGST and SGST should be greater than 0");
   if (!pricingDetails.finalAmountIncludingGST) throw new Error400("Final amount including GST is required");

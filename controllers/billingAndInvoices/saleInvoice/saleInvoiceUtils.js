@@ -63,4 +63,38 @@ ApiResponseHandler.error(req, res, error);
 }
 };
 
-module.exports = {generateInvoiceNumber};
+const handleUpdate = (saleInvoice, obj)=>{
+    const {invoiceDetails,customerDetails,productDetails,pricingDetails,approvalForm,eWayBillDetails}=obj
+    if(invoiceDetails){
+        for (const [key, value] of Object.entries(invoiceDetails)) {
+            saleInvoice.invoiceDetails[key] = value;
+        }
+    }
+    if(customerDetails){
+        for (const [key, value] of Object.entries(customerDetails)) {
+            saleInvoice.customerDetails[key] = value;
+        }
+    }
+    if(productDetails){
+        for (const [key, value] of Object.entries(productDetails)) {
+            saleInvoice.productDetails[key] = value;
+        }
+    }
+    if(pricingDetails){
+        for (const [key, value] of Object.entries(pricingDetails)) {
+            saleInvoice.pricingDetails[key] = value;
+        }
+    }
+    if(approvalForm){
+        for (const [key, value] of Object.entries(approvalForm)) {
+            saleInvoice.approvalForm[key] = value;
+        }
+    }
+    if(eWayBillDetails){
+        for (const [key, value] of Object.entries(eWayBillDetails)) {
+            saleInvoice.eWayBillDetails[key] = value;
+        }
+    }
+}
+
+module.exports = {generateInvoiceNumber,handleUpdate};
