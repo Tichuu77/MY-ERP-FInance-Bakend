@@ -53,6 +53,23 @@ class Permissions {
         id: 'getInvoice',
         allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
+
+      //deliveryNote Permissions
+      createDeliveryNote: {
+        id: 'createDeliveryNote',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+
+      updateDeliveryNote: {
+        id: 'updateDeliveryNote',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+
+      getDeliveryNote: {
+        id: 'getDeliveryNote',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+      
         
     };
   }

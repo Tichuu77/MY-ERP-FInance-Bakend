@@ -16,24 +16,10 @@ const saleInvoiceSchema = new mongoose.Schema({
             required: true,
             enum: ['surgisol', 'envirosolution', 'unisol', 'ignitesphere']
         },
-        deliveryNote: {
-            type: String
-        },
-        deliveryNoteDate:{
-            type: Date,
-        },
-        produceBy: {
+       buyerOrderNo: {
             type: String,
+            required: true
         },
-        dispatchedBy:{
-            type: String,
-        },
-        dispatchedDate:{
-            type: Date
-        },
-        buyersOrderName:{
-            type: String
-        }
 
     },
     customerDetails: {

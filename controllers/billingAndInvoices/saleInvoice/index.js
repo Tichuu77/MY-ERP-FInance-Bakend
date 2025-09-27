@@ -178,6 +178,7 @@ const getGeneratedInvoice = async (req, res) => {
         if (!saleInvoice) {
             throw new Error404("Invoice not found");
         }
+
         
         const response = {
             addressDetails:{ billingAddress: saleInvoice.customerDetails.billingAddress, shippingAddress: saleInvoice.customerDetails.shippingAddress },
@@ -186,10 +187,10 @@ const getGeneratedInvoice = async (req, res) => {
                 invoiceDate: saleInvoice.invoiceDetails.invoiceDate, 
                 deliveryNoteDate: saleInvoice.invoiceDetails.deliveryNoteDate || null,
                 deliveryNote: saleInvoice.invoiceDetails.deliveryNote || null,
-                produceBy: saleInvoice.invoiceDetails.produceBy || null,
+                produceBy: saleInvoice.customerDetails.customerName || null,
                 dispatchedBy: saleInvoice.invoiceDetails.dispatchedBy || null,
                 dispatchedDate: saleInvoice.invoiceDetails.dispatchedDate || null,
-                buyersOrderName: saleInvoice.invoiceDetails.buyersOrderName || null,
+                buyersOrderNo: saleInvoice.invoiceDetails.buyersOrderNo || null,
              },
             productDetails: saleInvoice.productDetails.map((product )=>{
                 return {

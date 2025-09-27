@@ -1,7 +1,6 @@
 // utils/invoiceNumberGenerator.js
 const Error400 = require("../../../errors/Error400");
 const SaleInvoice = require("../../../models/billingAndInvoices/saleInvoice");
-const ApiResponseHandler = require("../../../utils/responseHandler");
 
 /**
  * Generate the next invoice number for a company
@@ -25,7 +24,7 @@ const generateInvoiceNumber = async (companyName) => {
     ignitesphere: "IGN",
   };
 
-  const companyPrefix = prefixMap[companyName.toLowerCase()] || "GEN";
+  const companyPrefix = prefixMap[companyName.toLowerCase()] || "UNI";
 
   const date = new Date();
   const day = String(date.getDate()).padStart(2, "0");
@@ -59,7 +58,7 @@ const generateInvoiceNumber = async (companyName) => {
   return newInvoiceNumber;
 } catch (error) {
   if (process.env.NODE_ENV === "development") console.log(error);
-ApiResponseHandler.error(req, res, error);
+   throw error
 }
 };
 
