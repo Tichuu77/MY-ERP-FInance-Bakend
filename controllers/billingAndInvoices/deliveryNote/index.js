@@ -56,10 +56,13 @@ const Error404 = require("../../../errors/Error404");
         if (!deliveryNote) {
             throw new Error404("Invoice not found");
         }
-
-        if(deliveryNoteDetails.deliveryNoteNumber !== deliveryNote.deliveryNoteDetails.deliveryNoteNumber){
+        
+        if(deliveryNoteDetails.deliveryNoteNumber){
+            if(deliveryNoteDetails.deliveryNoteNumber.toString() !== deliveryNote.deliveryNoteDetails.deliveryNoteNumber.toString()){
              deliveryNoteDetails.deliveryNoteNumber = await generateDeliveryNoteNumber(deliveryNoteDetails.companyName);
         } 
+        }
+       
 
         const oldDeliveryReferenceDocument = deliveryNote.despatchDetails.deliveryReferenceDocument
 
