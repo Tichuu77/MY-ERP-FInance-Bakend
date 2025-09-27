@@ -1,7 +1,7 @@
 const SaleInvoice = require("../../../models/billingAndInvoices/saleInvoice");
 const ApiResponseHandler = require("../../../utils/responseHandler");
-const validations = require("./saleInvoiceValidations");
-const { generateInvoiceNumber, handleUpdate } = require("./saleInvoiceUtils");
+const validations = require("./validations");
+const { generateInvoiceNumber, handleUpdate } = require("./utils");
 const Error400 = require("../../../errors/Error400");
 const Error404 = require("../../../errors/Error404");
 const mongoose = require("mongoose");
