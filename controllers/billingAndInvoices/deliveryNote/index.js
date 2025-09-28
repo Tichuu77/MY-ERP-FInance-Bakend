@@ -73,10 +73,12 @@ const updateDeliveryNote = async (req, res) => {
         validations.validateDespatchDetails(deliveryNote.dispatchDetails);
         validations.validateStatusDetails(deliveryNote.statusDetails);
         await deliveryNote.save();
-
-        if (oldDeliveryReferenceDocument !== dispatchDetails.deliveryReferenceDocument) {
+        if(req.files){
+            if (oldDeliveryReferenceDocument !== dispatchDetails?.deliveryReferenceDocument) {
             await cloudinaryServices.deleteFromCloudinary(oldDeliveryReferenceDocument);
         }
+        }
+      
         ApiResponseHandler.success(req, res, deliveryNote.toJSON(), "Delivery Note updated successfully");
     }
     catch (error) {
