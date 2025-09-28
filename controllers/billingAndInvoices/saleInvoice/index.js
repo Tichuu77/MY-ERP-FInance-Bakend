@@ -6,6 +6,7 @@ const Error400 = require("../../../errors/Error400");
 const Error404 = require("../../../errors/Error404");
 const mongoose = require("mongoose");
 const cloudinaryServices = require("../../../services/cloudinary");
+const DeliveryNote = require("../../../models/billingAndInvoices/deliveryNote");
 
 
 const createInvoice = async (req, res) => {
@@ -121,27 +122,85 @@ const updateInvoice = async (req, res) => {
 
 const getAllInvoices = async (req, res) => {
     try {
-        const invoices = await SaleInvoice.find({});
-        const response = invoices.map((invoice, index) => {
-            let obj = {
-                srNo: index + 1,
-                invoiceNumber: invoice.invoiceDetails.invoiceNumber,
-                invoiceDate: invoice.invoiceDetails.invoiceDate,
-                customerName: invoice.customerDetails.customerName,
-                customerCode: invoice.customerDetails.customerCode,
-                productsNames: invoice.productDetails.map(product => product.productName),
-                amount: invoice.pricingDetails.totalAmountIncludingGST,
-                _id: invoice._id
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
+        const skip = (page - 1) * limit;
+
+        const { customerName, fromDate, toDate } = req.query;
+        
+        const matchStage = {};
+        if (customerName) {
+            matchStage['customerDetails.customerName'] = { $regex: customerName, $options: 'i' };
+        }
+        if (fromDate || toDate) {
+            matchStage['invoiceDetails.invoiceDate'] = {};
+            if (fromDate) matchStage['invoiceDetails.invoiceDate'].$gte = new Date(fromDate).setHours(0, 0, 0, 0);
+            if (toDate) matchStage['invoiceDetails.invoiceDate'].$lte = new Date(toDate).setHours(23, 59, 59, 999);
+        }
+
+        const pipeline = [
+            ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
+            
+            {
+                $project: {
+                    invoiceNumber: "$invoiceDetails.invoiceNumber",
+                    invoiceDate: "$invoiceDetails.invoiceDate",
+                    customerName: "$customerDetails.customerName",
+                    customerCode: "$customerDetails.customerCode",
+                    productsNames: {
+                        $map: {
+                            input: "$productDetails.productName",  
+                            as: "name",
+                            in: "$$name"
+                        }
+                    },
+                    amount: "$pricingDetails.finalAmountIncludingGST",
+                    approvalStatus: "$approvalForm.status",
+                    createdAt: 1
+                }
+            },
+            
+            { $sort: { createdAt: -1 } },
+            
+            {
+                $facet: {
+                    data: [{ $skip: skip }, { $limit: limit }],
+                    totalCount: [{ $count: "count" }]
+                }
             }
-            return obj
-        } )
+        ];
+
+        const [result] = await SaleInvoice.aggregate(pipeline);
+        
+        const invoices = (result.data || []).map((invoice, index) => ({
+            srNo: skip + index + 1,
+            ...invoice,
+            invoiceDate: invoice.invoiceDate?.toISOString?.()?.split('T')[0],
+            amount: parseFloat(invoice.amount?.toFixed(2) || 0),
+        }));
+
+        const totalCount = result.totalCount[0]?.count || 0;
+
+        const response = {
+            invoices,
+            pagination: {
+                currentPage: page,
+                limit,
+                totalCount,
+                totalPages: Math.ceil(totalCount / limit),
+                hasNextPage: page < Math.ceil(totalCount / limit),
+                hasPrevPage: page > 1,
+                count: invoices.length
+            }
+        };
+
         ApiResponseHandler.success(req, res, response, "Invoices fetched successfully");
-    }
-    catch (error) {
-        if (process.env.NODE_ENV === "development") console.log(error);
+
+    } catch (error) {
+        console.error('Error fetching invoices:', error);
         ApiResponseHandler.error(req, res, error);
     }
-}
+};
 
 const getInvoice = async (req, res) => {
     try{
@@ -190,8 +249,8 @@ const getGeneratedInvoice = async (req, res) => {
                 deliveryNoteDate:  deliveryNote.deliveryNoteDetails.deliveryNoteDate || "NA",
                 deliveryNote: deliveryNote.deliveryNoteDetails.deliveryNoteNumber || "NA",
                 produceBy: saleInvoice.customerDetails.customerName || "NA",
-                dispatchedBy: deliveryNote.despatchDetails.despatchMode || "NA",
-                dispatchedDate: deliveryNote.despatchDetails.dispatchedDate || "NA",
+                dispatchedBy: deliveryNote.dispatchDetails.dispatchMode || "NA",
+                dispatchedDate: deliveryNote.dispatchDetails.dispatchedDate || "NA",
                 buyersOrderNo: saleInvoice.invoiceDetails.buyersOrderNo || "NA",
              },
             productDetails: saleInvoice.productDetails.map((product )=>{
