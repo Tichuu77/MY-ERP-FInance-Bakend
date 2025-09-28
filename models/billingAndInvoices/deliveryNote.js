@@ -53,6 +53,9 @@ const deliveryNoteSchema = new mongoose.Schema({
             type: String,
             required: true,
             enum: ['pendingWithTransporter', 'returned', 'notDelivered', 'delivered']
+        },
+        deliveryDate:{
+            type: Date
         }
     }
 })

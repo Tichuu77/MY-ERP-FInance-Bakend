@@ -8,8 +8,9 @@ const validEmail = (email) => {
 }
 
 const validPhone = (phone) => {
-    if(!phone) return false;
-    const re = /^\+[1-9]\d{1,14}$/; 
+    if (!phone) return false;
+    // Accepts only +91 followed by exactly 10 digits
+    const re = /^\+91\d{10}$/;
     return re.test(String(phone));
 }
 

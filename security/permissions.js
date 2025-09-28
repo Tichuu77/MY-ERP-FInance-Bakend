@@ -1,5 +1,6 @@
 
- const  Roles = require('./roles')
+ const { get } = require('mongoose');
+const  Roles = require('./roles')
  
  const roles= Roles.values
 
@@ -69,6 +70,24 @@ class Permissions {
         id: 'getDeliveryNote',
         allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
+
+      //purchase order Permissions
+      createPurchaseOrder: {
+        id: 'createPurchaseOrder',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+
+      updatePurchaseOrder: {
+        id: 'updatePurchaseOrder',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+
+      getPurchaseOrder: {
+        id: 'getPurchaseOrder',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+
+    
       
         
     };
