@@ -65,6 +65,9 @@ const generateInvoiceNumber = async (companyName) => {
 const handleUpdate = (saleInvoice, obj)=>{
     const {invoiceDetails,customerDetails,productDetails,pricingDetails,approvalForm,eWayBillDetails}=obj
     if(invoiceDetails){
+      if(invoiceDetails.invoiceNumber){
+        delete invoiceDetails.invoiceNumber
+      }
         for (const [key, value] of Object.entries(invoiceDetails)) {
             saleInvoice.invoiceDetails[key] = value;
         }

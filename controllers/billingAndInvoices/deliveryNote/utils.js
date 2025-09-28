@@ -61,6 +61,9 @@ const generateDeliveryNoteNumber = async (companyName) => {
 const handleUpdate = (deliveryNote, obj)=>{
     const {deliveryNoteDetails,dispatchDetails,statusDetails}=obj
     if(deliveryNoteDetails){
+      if(deliveryNoteDetails.deliveryNoteNumber){
+        delete deliveryNoteDetails.deliveryNoteNumber
+      }
         for (const [key, value] of Object.entries(deliveryNoteDetails)) {
             deliveryNote.deliveryNoteDetails[key] = value;
         }

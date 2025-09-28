@@ -140,7 +140,7 @@ const saleInvoiceSchema = new mongoose.Schema({
         },
         discount: {
             type: Number,
-            required: true
+            default: 0
         },
         gstApplicable: {
             type: Number,

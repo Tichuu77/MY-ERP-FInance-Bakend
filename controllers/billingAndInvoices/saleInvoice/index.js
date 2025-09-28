@@ -66,22 +66,22 @@ const updateInvoice = async (req, res) => {
         let oldUploadedProof = saleInvoice.approvalForm.uploadedProof;
         let oldEWayBillUploaded = saleInvoice.eWayBillDetails.eWayBillUploaded;
         if (uploadedProof) {
-            approvalForm.uploadedProof = uploadedProof || saleInvoice.approvalForm.uploadedProof;
+            saleInvoice.approvalForm.uploadedProof = uploadedProof  
         }
 
         if (eWayBillUploaded) {
-            eWayBillDetails.eWayBillUploaded = eWayBillUploaded || saleInvoice.eWayBillDetails.eWayBillUploaded;
+            saleInvoice.eWayBillDetails.eWayBillUploaded = eWayBillUploaded  
         }
 
-        if (invoiceDetails) {
-            if (invoiceDetails.companyName) {
-                if (invoiceDetails.companyName !== saleInvoice.invoiceDetails.companyName) {
-                    const invoiceNumber = await generateInvoiceNumber(invoiceDetails.companyName);
-                    invoiceDetails.invoiceNumber = invoiceNumber
-                }
-            }
+        // if (invoiceDetails) {
+        //     if (invoiceDetails.companyName) {
+        //         if (invoiceDetails.companyName !== saleInvoice.invoiceDetails.companyName) {
+        //             const invoiceNumber = await generateInvoiceNumber(invoiceDetails.companyName);
+        //             invoiceDetails.invoiceNumber = invoiceNumber
+        //         }
+        //     }
 
-        }
+        // }
 
 
         handleUpdate(saleInvoice, { invoiceDetails, customerDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })

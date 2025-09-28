@@ -41,10 +41,6 @@ const updateDeliveryNote = async (req, res) => {
         const { id } = req.params;
         const { deliveryNoteDetails, dispatchDetails, statusDetails } = req.body;
         const deliveryReferenceDocument = req.files.deliveryReferenceDocument?.length > 0 ? req.files?.deliveryReferenceDocument[0]?.path : null;
-        if (deliveryReferenceDocument) {
-            dispatchDetails.deliveryReferenceDocument = deliveryReferenceDocument
-        }
-
         if (!id) {
             throw new Error400("Delivery Note ID is required");
         }
@@ -56,12 +52,16 @@ const updateDeliveryNote = async (req, res) => {
         if (!deliveryNote) {
             throw new Error404("Delivery Note not found");
         }
-
-        if (deliveryNoteDetails.deliveryNoteNumber) {
-            if (deliveryNoteDetails.deliveryNoteNumber.toString() !== deliveryNote.deliveryNoteDetails.deliveryNoteNumber.toString()) {
-                deliveryNoteDetails.deliveryNoteNumber = await generateDeliveryNoteNumber(deliveryNoteDetails.companyName);
-            }
+       
+           if (deliveryReferenceDocument) {
+            deliveryNote.dispatchDetails.deliveryReferenceDocument = deliveryReferenceDocument
         }
+
+        // if (deliveryNoteDetails.deliveryNoteNumber) {
+        //     if (deliveryNoteDetails.deliveryNoteNumber.toString() !== deliveryNote.deliveryNoteDetails.deliveryNoteNumber.toString()) {
+        //         deliveryNoteDetails.deliveryNoteNumber = await generateDeliveryNoteNumber(deliveryNoteDetails.companyName);
+        //     }
+        // }
 
 
         const oldDeliveryReferenceDocument = deliveryNote.dispatchDetails.deliveryReferenceDocument
@@ -74,7 +74,7 @@ const updateDeliveryNote = async (req, res) => {
         validations.validateStatusDetails(deliveryNote.statusDetails);
         await deliveryNote.save();
         if(req.files){
-            if (oldDeliveryReferenceDocument !== dispatchDetails?.deliveryReferenceDocument) {
+            if (oldDeliveryReferenceDocument.toString() !== dispatchDetails?.deliveryReferenceDocument.toString()) {
             await cloudinaryServices.deleteFromCloudinary(oldDeliveryReferenceDocument);
         }
         }
