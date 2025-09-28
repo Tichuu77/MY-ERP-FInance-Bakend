@@ -175,7 +175,8 @@ const saleInvoiceSchema = new mongoose.Schema({
         },
         receivedVia: {
             type: String,
-            required: true
+            required: true,
+            enum: ['email', 'whatsapp']
         },
         uploadedProof: {
             type: String,
