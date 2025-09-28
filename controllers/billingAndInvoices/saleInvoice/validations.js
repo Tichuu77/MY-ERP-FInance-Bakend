@@ -5,6 +5,8 @@ const validateInvoiceDetails = (invoiceDetails) => {
   if (!invoiceDetails) throw new Error400("Invoice details are required");
   if (!invoiceDetails.invoiceDate) throw new Error400("Invoice date is required");
   if (!invoiceDetails.companyName) throw new Error400("Company name is required");
+  if (!invoiceDetails.invoiceNumber) throw new Error400("Invoice number is required");
+  if (!invoiceDetails.buyersOrderNo) throw new Error400("Buyers order number is required");
   return true;
 };
 

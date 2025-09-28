@@ -28,7 +28,7 @@ const generateDeliveryNoteNumber = async (companyName) => {
   const dateStr = `${day}-${month}-${year}`;
 
   // Regex to match today's invoices for this company
-  const regex = new RegExp(`^DEV-${companyPrefix}-${dateStr}-\\d{4}$`);
+  const regex = new RegExp(`^DLN-${companyPrefix}-${dateStr}-\\d{4}$`);
 
   // Find latest invoice for this company & date
   const deliveryNote = await DeliveryNote.findOne({
@@ -59,15 +59,15 @@ const generateDeliveryNoteNumber = async (companyName) => {
 
 
 const handleUpdate = (deliveryNote, obj)=>{
-    const {deliveryNoteDetails,despatchDetails,statusDetails}=obj
+    const {deliveryNoteDetails,dispatchDetails,statusDetails}=obj
     if(deliveryNoteDetails){
         for (const [key, value] of Object.entries(deliveryNoteDetails)) {
             deliveryNote.deliveryNoteDetails[key] = value;
         }
     }
-    if(despatchDetails){
-        for (const [key, value] of Object.entries(despatchDetails)) {
-            deliveryNote.despatchDetails[key] = value;
+    if(dispatchDetails){
+        for (const [key, value] of Object.entries(dispatchDetails)) {
+            deliveryNote.dispatchDetails[key] = value;
         }
     }
     if(statusDetails){

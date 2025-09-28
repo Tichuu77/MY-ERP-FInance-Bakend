@@ -15,16 +15,16 @@ const createInvoice = async (req, res) => {
 
         approvalForm.uploadedProof = uploadedProof?.length > 0 ? uploadedProof[0]?.path : null;
         eWayBillDetails.eWayBillUploaded = eWayBillUploaded?.length > 0 ? eWayBillUploaded[0]?.path : null;
+
+        const invoiceNumber = await generateInvoiceNumber(invoiceDetails?.companyName);
+        invoiceDetails.invoiceNumber = invoiceNumber
+
         validations.validateInvoiceDetails(invoiceDetails);
         validations.validateCustomerDetails(customerDetails);
         validations.validateProductDetails(productDetails);
         validations.validatePricingDetails(pricingDetails);
         validations.validateApprovalForm(approvalForm);
         validations.validateEWayBillDetails(eWayBillDetails);
-
-        const invoiceNumber = await generateInvoiceNumber(invoiceDetails.companyName);
-        invoiceDetails.invoiceNumber = invoiceNumber
-
 
         const saleInvoice = await SaleInvoice.create({ invoiceDetails, customerDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
 
@@ -179,18 +179,20 @@ const getGeneratedInvoice = async (req, res) => {
             throw new Error404("Invoice not found");
         }
 
+        const deliveryNote = await DeliveryNote.findOne({ "deliveryNoteDetails.saleOrderReference": saleInvoice.invoiceDetails.invoiceNumber });
+
         
         const response = {
             addressDetails:{ billingAddress: saleInvoice.customerDetails.billingAddress, shippingAddress: saleInvoice.customerDetails.shippingAddress },
             invoiceAndDeliveryDetails: { 
                 invoiceNumber: saleInvoice.invoiceDetails.invoiceNumber, 
                 invoiceDate: saleInvoice.invoiceDetails.invoiceDate, 
-                deliveryNoteDate: saleInvoice.invoiceDetails.deliveryNoteDate || null,
-                deliveryNote: saleInvoice.invoiceDetails.deliveryNote || null,
-                produceBy: saleInvoice.customerDetails.customerName || null,
-                dispatchedBy: saleInvoice.invoiceDetails.dispatchedBy || null,
-                dispatchedDate: saleInvoice.invoiceDetails.dispatchedDate || null,
-                buyersOrderNo: saleInvoice.invoiceDetails.buyersOrderNo || null,
+                deliveryNoteDate:  deliveryNote.deliveryNoteDetails.deliveryNoteDate || "NA",
+                deliveryNote: deliveryNote.deliveryNoteDetails.deliveryNoteNumber || "NA",
+                produceBy: saleInvoice.customerDetails.customerName || "NA",
+                dispatchedBy: deliveryNote.despatchDetails.despatchMode || "NA",
+                dispatchedDate: deliveryNote.despatchDetails.dispatchedDate || "NA",
+                buyersOrderNo: saleInvoice.invoiceDetails.buyersOrderNo || "NA",
              },
             productDetails: saleInvoice.productDetails.map((product )=>{
                 return {

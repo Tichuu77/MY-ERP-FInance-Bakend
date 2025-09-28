@@ -10,21 +10,21 @@ const Error404 = require("../../../errors/Error404");
 
   const createDeliveryNote= async (req, res) => {
     try {
-         const { deliveryNoteDetails, despatchDetails, statusDetails } = req.body;
+         const { deliveryNoteDetails, dispatchDetails, statusDetails } = req.body;
 
         const deliveryReferenceDocument = req.files.deliveryReferenceDocument?.length > 0 ? req.files?.deliveryReferenceDocument[0]?.path : null;
 
-        despatchDetails.deliveryReferenceDocument = deliveryReferenceDocument
+        dispatchDetails.deliveryReferenceDocument = deliveryReferenceDocument
          
          const deliveryNoteNumber = await generateDeliveryNoteNumber(deliveryNoteDetails.companyName);
          deliveryNoteDetails.deliveryNoteNumber = deliveryNoteNumber;
 
         // Validate all sections
         await validations.validateDeliveryNoteDetails(deliveryNoteDetails);
-        validations.validateDespatchDetails(despatchDetails);
+        validations.validateDespatchDetails(dispatchDetails);
         validations.validateStatusDetails(statusDetails);
 
-        const deliveryNote = await DeliveryNote.create({ deliveryNoteDetails, despatchDetails, statusDetails });
+        const deliveryNote = await DeliveryNote.create({ deliveryNoteDetails, dispatchDetails, statusDetails });
         ApiResponseHandler.success(req, res, deliveryNote.toJSON(), "Delivery Note fetched successfully");
     }
     catch (error) {
@@ -39,22 +39,22 @@ const Error404 = require("../../../errors/Error404");
   const updateDeliveryNote = async (req, res) => {
     try{
         const { id } = req.params;
-        const { deliveryNoteDetails, despatchDetails, statusDetails } = req.body;
+        const { deliveryNoteDetails, dispatchDetails, statusDetails } = req.body;
         const deliveryReferenceDocument = req.files.deliveryReferenceDocument?.length > 0 ? req.files?.deliveryReferenceDocument[0]?.path : null;
        if(deliveryReferenceDocument){
-            despatchDetails.deliveryReferenceDocument = deliveryReferenceDocument
+            dispatchDetails.deliveryReferenceDocument = deliveryReferenceDocument
        }
         
         if (!id) {
-            throw new Error400("Invoice ID is required");
+            throw new Error400("Delivery Note ID is required");
         }
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            throw new Error400("Invalid Invoice ID");
+            throw new Error400("Invalid  Delivery Note ID");
         }
 
         const deliveryNote = await DeliveryNote.findById(id)
         if (!deliveryNote) {
-            throw new Error404("Invoice not found");
+            throw new Error404("Delivery Note not found");
         }
         
         if(deliveryNoteDetails.deliveryNoteNumber){
@@ -64,17 +64,17 @@ const Error404 = require("../../../errors/Error404");
         }
        
 
-        const oldDeliveryReferenceDocument = deliveryNote.despatchDetails.deliveryReferenceDocument
+        const oldDeliveryReferenceDocument = deliveryNote.dispatchDetails.deliveryReferenceDocument
 
-        handleUpdate(deliveryNote,{deliveryNoteDetails,despatchDetails,statusDetails})
+        handleUpdate(deliveryNote,{deliveryNoteDetails,dispatchDetails,statusDetails})
 
         // Validate all sections
         await validations.validateDeliveryNoteDetails(deliveryNote.deliveryNoteDetails);
-        validations.validateDespatchDetails(deliveryNote.despatchDetails);
+        validations.validateDespatchDetails(deliveryNote.dispatchDetails);
         validations.validateStatusDetails(deliveryNote.statusDetails);
         await deliveryNote.save();
 
-         if(oldDeliveryReferenceDocument !== despatchDetails.deliveryReferenceDocument){
+         if(oldDeliveryReferenceDocument !== dispatchDetails.deliveryReferenceDocument){
             await cloudinaryServices.deleteFromCloudinary(oldDeliveryReferenceDocument);
         }
         ApiResponseHandler.success(req, res, deliveryNote.toJSON(), "Delivery Note updated successfully");
@@ -93,16 +93,16 @@ const Error404 = require("../../../errors/Error404");
     try{
         const { id } = req.params;
         if (!id) {
-            throw new Error400("Invoice ID is required");
+            throw new Error400("Delivery Note ID is required");
         }
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            throw new Error400("Invalid Invoice ID");
+            throw new Error400("Invalid Delivery Note ID");
         }
         const deliveryNote = await DeliveryNote.findById(id)
         if (!deliveryNote) {
-            throw new Error404("Invoice not found");
+            throw new Error404("Delivery Note not found");
         }
-        ApiResponseHandler.success(req, res, deliveryNote.toJSON(), "Invoice fetched successfully");
+        ApiResponseHandler.success(req, res, deliveryNote.toJSON(), "Delivery Note fetched successfully");
     }
     catch (error) {
         if (process.env.NODE_ENV === "development") console.log(error);
@@ -113,7 +113,7 @@ const Error404 = require("../../../errors/Error404");
   const getAllDeliveryNotes = async (req, res) => {
     try {
         const deliveryNotes = await DeliveryNote.find({});
-        ApiResponseHandler.success(req, res, deliveryNotes, "Invoices fetched successfully");
+        ApiResponseHandler.success(req, res, deliveryNotes, "Delivery Notes fetched successfully");
     }
     catch (error) {
         if (process.env.NODE_ENV === "development") console.log(error);
@@ -126,15 +126,15 @@ const Error404 = require("../../../errors/Error404");
         const { id } = req.params;
 
         if (!id) {
-            throw new Error400("Invoice ID is required");
+            throw new Error400("Delivery Note ID is required");
         }
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            throw new Error400("Invalid Invoice ID");
+            throw new Error400("Invalid Delivery Note ID");
         }
         const deliveryNote = await DeliveryNote.findById(id);
 
         if(!deliveryNote){
-            throw new Error404("Invoice not found");
+            throw new Error404("Delivery Note not found");
         }
 
         let invoice = null
@@ -145,23 +145,20 @@ const Error404 = require("../../../errors/Error404");
         else if(deliveryNote.deliveryNoteDetails.deliveryNoteType === 'purchase'){
             invoice = await PurchaseInvoice.findOne({ "invoiceDetails.invoiceNumber": deliveryNote.deliveryNoteDetails.purchaseOrderReference });
         }
-        if (!invoice) {
-            throw new Error404("Invoice not found");
-        }
 
           const response = {
             addressDetails:{ billingAddress: invoice.customerDetails.billingAddress, shippingAddress: invoice.customerDetails.shippingAddress },
             invoiceAndDeliveryDetails: { 
                 
-                deliveryNoteDate:  deliveryNote.deliveryNoteDetails.deliveryNoteDate || null,
-                deliveryNote:  deliveryNote.deliveryNoteDetails.deliveryNoteNumber || null,
+                deliveryNoteDate:  deliveryNote.deliveryNoteDetails.deliveryNoteDate || "NA",
+                deliveryNote:  deliveryNote.deliveryNoteDetails.deliveryNoteNumber || "NA",
                  
-                dispatchedBy: deliveryNote.despatchDetails.despatchMode || null,
-                dispatchedDate: deliveryNote.despatchDetails.dispatchedDate || null,
-                purchaseOrderNumber: deliveryNote?.deliveryNoteDetails?.purchaseOrderReference || null,
-                saleOrderNumber: deliveryNote?.deliveryNoteDetails?.saleOrderReference || null,
-                customerName: invoice?.customerDetails?.customerName || null,
-                vendorName: invoice?.vendorDetails?.vendorName || null,
+                dispatchedBy: deliveryNote.dispatchDetails.despatchMode || "NA",
+                dispatchedDate: deliveryNote.dispatchDetails.dispatchedDate || "NA",
+                purchaseOrderNumber: deliveryNote?.deliveryNoteDetails?.purchaseOrderReference || "NA",
+                saleOrderNumber: deliveryNote?.deliveryNoteDetails?.saleOrderReference || "NA",
+                customerName: invoice?.customerDetails?.customerName || "NA",
+                vendorName: invoice?.vendorDetails?.vendorName || "NA",
              },
             productDetails: invoice.productDetails.map((product )=>{
                 return {
@@ -176,12 +173,12 @@ const Error404 = require("../../../errors/Error404");
                     amount: product.totalAmount,
                 }
             }),
-            totalAmount: invoice.pricingDetails.totalAmountIncludingGST,
+            totalAmount: invoice.pricingDetails.finalAmountIncludingGST,
             approvalFormDetails:  invoice.approvalForm,
             _id: invoice._id
         }
 
-        ApiResponseHandler.success(req, res, response, "Invoices fetched successfully");
+        ApiResponseHandler.success(req, res, response, "Delivery Note fetched successfully");
     }
     catch (error) {
         if (process.env.NODE_ENV === "development") console.log(error);

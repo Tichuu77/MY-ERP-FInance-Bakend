@@ -29,8 +29,8 @@ const deliveryNoteSchema = new mongoose.Schema({
             type: String,
         }
     },
-    despatchDetails: {
-        despatchMode: {
+    dispatchDetails: {
+        dispatchMode: {
             type: String,
             required: true,
             enum: ['air', 'rail', 'road', 'courier']

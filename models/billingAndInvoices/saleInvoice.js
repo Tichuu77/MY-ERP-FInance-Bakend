@@ -16,7 +16,7 @@ const saleInvoiceSchema = new mongoose.Schema({
             required: true,
             enum: ['surgisol', 'envirosolution', 'unisol', 'ignitesphere']
         },
-       buyerOrderNo: {
+       buyersOrderNo: {
             type: String,
             required: true
         },

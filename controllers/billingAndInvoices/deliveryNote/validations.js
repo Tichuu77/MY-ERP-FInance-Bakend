@@ -48,19 +48,19 @@ const validateDeliveryNoteDetails = async (deliveryNoteDetails) => {
   return true;
 };
 
-const validateDespatchDetails = (despatchDetails) => {
-  if (!despatchDetails) throw new Error400("Despatch details are required");
+const validateDespatchDetails = (dispatchDetails) => {
+  if (!dispatchDetails) throw new Error400("Dispatch details are required");
   
-  if (!despatchDetails.despatchMode) throw new Error400("Despatch mode is required");
+  if (!dispatchDetails.dispatchMode) throw new Error400("Dispatch mode is required");
   
   const validDespatchModes = ['air', 'rail', 'road', 'courier'];
-  if (!validDespatchModes.includes(despatchDetails.despatchMode)) {
+  if (!validDespatchModes.includes(dispatchDetails.dispatchMode)) {
     throw new Error400("Invalid despatch mode. Must be one of: air, rail, road, courier");
   }
   
-  if (!despatchDetails.vehicleNumber) throw new Error400("Vehicle number is required");
-  if (!despatchDetails.dispatchedDate) throw new Error400("Dispatch date is required");
-  if (!despatchDetails.deliveryReferenceDocument) throw new Error400("Delivery reference document is required");
+  if (!dispatchDetails.vehicleNumber) throw new Error400("Vehicle number is required");
+  if (!dispatchDetails.dispatchedDate) throw new Error400("Dispatch date is required");
+  if (!dispatchDetails.deliveryReferenceDocument) throw new Error400("Delivery reference document is required");
   
   return true;
 };
@@ -83,7 +83,7 @@ const validateDeliveryNote = (deliveryNoteData) => {
   
   // Validate all sections
   validateDeliveryNoteDetails(deliveryNoteData.deliveryNoteDetails);
-  validateDespatchDetails(deliveryNoteData.despatchDetails);
+  validateDespatchDetails(deliveryNoteData.dispatchDetails);
   validateStatusDetails(deliveryNoteData.statusDetails);
   
   return true;
