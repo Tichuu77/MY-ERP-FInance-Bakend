@@ -245,14 +245,14 @@ const getGeneratedInvoice = async (req, res) => {
         const response = {
             addressDetails:{ billingAddress: saleInvoice.customerDetails.billingAddress, shippingAddress: saleInvoice.customerDetails.shippingAddress },
             invoiceAndDeliveryDetails: { 
-                invoiceNumber: saleInvoice.invoiceDetails.invoiceNumber, 
-                invoiceDate: saleInvoice.invoiceDetails.invoiceDate, 
-                deliveryNoteDate:  deliveryNote.deliveryNoteDetails.deliveryNoteDate || "NA",
-                deliveryNote: deliveryNote.deliveryNoteDetails.deliveryNoteNumber || "NA",
-                produceBy: saleInvoice.customerDetails.customerName || "NA",
-                dispatchedBy: deliveryNote.dispatchDetails.dispatchMode || "NA",
-                dispatchedDate: deliveryNote.dispatchDetails.dispatchedDate || "NA",
-                buyersOrderNo: saleInvoice.invoiceDetails.buyersOrderNo || "NA",
+                invoiceNumber: saleInvoice?.invoiceDetails?.invoiceNumber, 
+                invoiceDate: saleInvoice?.invoiceDetails?.invoiceDate, 
+                deliveryNoteDate:  deliveryNote?.deliveryNoteDetails?.deliveryNoteDate || "NA",
+                deliveryNote: deliveryNote?.deliveryNoteDetails?.deliveryNoteNumber || "NA",
+                produceBy: saleInvoice?.customerDetails?.customerName || "NA",
+                dispatchedBy: deliveryNote?.dispatchDetails?.dispatchMode || "NA",
+                dispatchedDate: deliveryNote?.dispatchDetails?.dispatchedDate || "NA",
+                buyersOrderNo: saleInvoice?.invoiceDetails?.buyersOrderNo || "NA",
              },
             productDetails: saleInvoice.productDetails.map((product )=>{
                 return {
@@ -263,16 +263,16 @@ const getGeneratedInvoice = async (req, res) => {
                     },
                     hsnCode: product.hsnCode,
                     rate: product.rate || 0 ,
-                    cgst: product.cgst || 'NA',
-                    sgst: product.sgst || 'NA',
-                    igst: product.igst || 'NA',
+                    cgst: product.cgst || 0,
+                    sgst: product.sgst || 0,
+                    igst: product.igst || 0,
                     purchaseOrderNumber: product.purchaseOrderNumber,
                     quantity: product.orderQuantity,
                     unitOfMeasure: product.unitOfMeasure,
                     amount: product.totalAmount,
                 }
             }),
-            totalAmount: saleInvoice.pricingDetails.totalAmountIncludingGST,
+            totalAmount: saleInvoice.pricingDetails.finalAmountIncludingGST || 0,
             approvalFormDetails: saleInvoice.approvalForm,
             _id: saleInvoice._id
         }

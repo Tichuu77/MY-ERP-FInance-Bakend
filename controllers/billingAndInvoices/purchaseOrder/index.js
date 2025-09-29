@@ -141,13 +141,12 @@ const getAllPurchaseOrders = async (req, res) => {
             
             {
                 $project: {
-                    purchaseOrderNumber: "$purchaseOrderDetails.PurchaseOrderNumber",
-                    date: "$purchaseOrderDetails.date",
+                    purchaseOrderNumber: "$purchaseOrderDetails.purchaseOrderNumber",
+                    purchaseOrderDate: "$purchaseOrderDetails.date",
                     vendorName: "$vendorDetails.vendorName",
                     vendorCode: "$vendorDetails.vendorCode",
                     productsName: "$productDetails.productName",
                     amount: "$productDetails.amount",
-                    approvalStatus: "$approvalForm.status",
                     createdAt: 1
                 }
             },
@@ -167,7 +166,7 @@ const getAllPurchaseOrders = async (req, res) => {
         const purchaseOrders = (result.data || []).map((order, index) => ({
             srNo: skip + index + 1,
             ...order,
-            purchaseOrderDate: order.date?.toISOString?.()?.split('T')[0],
+            purchaseOrderDate: order.purchaseOrderDate?.toISOString?.()?.split('T')[0],
             amount: parseFloat(order.amount?.toFixed(2) || 0),
         }));
 
@@ -246,7 +245,7 @@ const getGeneratedPurchaseOrder = async (req, res) => {
                 deliveryDate: deliveryNote?.dispatchDetails?.deliveryDate || "NA",
 
              },
-            productDetails: purchaseOrder.productDetails.map((product )=>{
+            productDetails: purchaseOrder?.productDetails.map((product )=>{
                 return {
                     srNo: product.srNo,
                     descriptionOfGoods: {
@@ -260,8 +259,8 @@ const getGeneratedPurchaseOrder = async (req, res) => {
                     amount: product.amount,
                 }
             }),
-            totalAmount: purchaseOrder.pricingDetails.totalAmountIncludingGST,
-            approvalFormDetails: purchaseOrder.approvalForm,
+            totalAmount: purchaseOrder?.pricingDetails?.finalAmountIncludingGST || 0,
+            approvalFormDetails: purchaseOrder?.approvalForm,
             _id: purchaseOrder._id
         }
   

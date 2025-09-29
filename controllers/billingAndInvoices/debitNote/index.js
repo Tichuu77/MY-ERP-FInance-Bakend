@@ -153,36 +153,19 @@ const getAllDebitNotes = async (req, res) => {
             ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
 
             {
-                $addFields: {
-                    totalDebitAmount: {
-                        $sum: "$productDetails.amount"
-                    }
+                $unwind: {
+                    path: "$productDetails",
+                    preserveNullAndEmptyArrays: true
                 }
             },
-
-            {
-              $addFields: {
-                    totalDebitQuantity: {
-                        $sum: "$productDetails.debitQuantity"
-                    }
-                }
-            },
-
             {
                 $project: {
                     debitNoteNumber: "$debitNoteDetails.debitNoteNumber",
                     debitNoteDate: "$debitNoteDetails.debitNoteDate",
                     vendorName: "$vendorDetails.vendorName",
-                    Reasons: {
-                        $map: {
-                            input: "$productDetails",
-                            as: "product",
-                            in: "$$product.reasonForDebitNote"
-                        }
-                    },
-                    totalDebitQuantity: 1,
-                    totalDebitAmount: 1,
-                    approvalStatus: "$approvalForm.approvalstatus",
+                    Reasons: "$productDetails.reasonForDebitNote",
+                    totalDebitQuantity: "$productDetails.debitQuantity",
+                    totalDebitAmount: "$productDetails.amount",
                     createdAt: 1
                 }
             },
@@ -279,31 +262,31 @@ const getPrintableDebitNote = async (req, res) => {
  
         
          const response = {
-            addressDetails:{ billingAddress: purchaseOrder.vendorDetails.billingAddress, shippingAddress: purchaseOrder.vendorDetails.shippingAddress },
+            addressDetails:{ billingAddress: purchaseOrder?.vendorDetails?.billingAddress, shippingAddress: purchaseOrder?.vendorDetails?.shippingAddress },
             debitAndPurchaseOrderDetails: { 
                 purchaseOrderNumber: purchaseOrder.purchaseOrderDetails.purchaseOrderNumber || "NA", 
                 purchaseOrderDate: purchaseOrder.purchaseOrderDetails.date || "NA", 
                 debitNoteNumber:  debitNote?.debitNoteDetails?.debitNoteNumber || "NA",  
                 debitNoteDate:  debitNote?.debitNoteDetails?.debitNoteDate || "NA",
                 supplierName: purchaseOrder.vendorDetails.vendorName || "NA",
-                reason:  debitNote?.productDetails[0]?.reasonForDebitNote || "NA",
              },
-            productDetails: purchaseOrder.productDetails.map((product )=>{
+            productDetails: debitNote.productDetails.map((product )=>{
                 return {
                     srNo: product.srNo,
                     descriptionOfGoods: {
-                        productName: product.productName,
-                        productCode: product.productCode
+                        productName: product?.productName || "NA",
+                        productCode: product?.productCode || "NA",
                     },
-                    hsnCode: product.hsnCode,
-                    rate: product.rate || 0 ,
-                    quantity: product.quantity,
-                    unitOfMeasure: product.unitOfMeasure,
-                    amount: product.amount,
+                    hsnCode: product?.hsnCode || "NA",
+                    rate: product?.rate || 0 ,
+                    quantity: product?.debitQuantity || 0,
+                    unitOfMeasure: product?.unitOfMeasure || "NA",
+                    reason: product?.reasonForDebitNote || "NA",
+                    amount: product?.amount || 0,
                 }
             }),
-            totalAmount: purchaseOrder.pricingDetails.totalAmountIncludingGST,
-            approvalFormDetails: purchaseOrder.approvalForm,
+            totalAmount: purchaseOrder?.pricingDetails?.finalAmountIncludingGST || 0,
+            approvalFormDetails: purchaseOrder?.approvalForm,
             _id: purchaseOrder._id
         }
   
