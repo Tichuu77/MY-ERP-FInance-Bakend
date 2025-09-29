@@ -263,7 +263,7 @@ const getGeneratedDeliveryNotes = async (req, res) => {
                         productCode: product.productCode
                     },
                     hsnCode: product.hsnCode,
-                    quantity: product.orderQuantity,
+                    quantity:`${product.orderQuantity ||0} ${product.unitOfMeasure} `  ,
                     remarks: deliveryNote.statusDetails.status,
                     amount: product.totalAmount,
                 }

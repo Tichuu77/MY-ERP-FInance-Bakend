@@ -267,7 +267,7 @@ const getGeneratedInvoice = async (req, res) => {
                     sgst: product.sgst || 0,
                     igst: product.igst || 0,
                     purchaseOrderNumber: product.purchaseOrderNumber,
-                    quantity: product.orderQuantity,
+                    quantity: `${product.orderQuantity || 0} ${product.unitOfMeasure}`,
                     unitOfMeasure: product.unitOfMeasure,
                     amount: product.totalAmount,
                 }

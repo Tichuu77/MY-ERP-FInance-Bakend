@@ -252,7 +252,7 @@ const getGeneratedPurchaseOrder = async (req, res) => {
                     },
                     hsnCode: product.hsnCode,
                     rate: product.rate || 0 ,
-                    quantity: product.quantity,
+                    quantity:  `${product.quantity || 0} ${product.unitOfMeasure}`,
                     unitOfMeasure: product.unitOfMeasure,
                     amount: product.amount,
                 }

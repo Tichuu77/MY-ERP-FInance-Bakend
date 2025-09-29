@@ -279,7 +279,7 @@ const getPrintableCreditNote = async (req, res) => {
                     },
                     hsnCode: product?.hsnCode || "NA",
                     rate: product?.rate || 0 ,
-                    quantity: product?.creditQuantity || 0,
+                    quantity: `${product?.creditQuantity || 0} ${product?.unitOfMeasure}`,
                     unitOfMeasure: product?.unitOfMeasure || "NA",
                     reason: product?.reasonForCreditNote || "NA",
                     amount: product?.amount || 0,

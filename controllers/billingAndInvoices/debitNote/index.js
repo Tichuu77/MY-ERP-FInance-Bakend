@@ -279,7 +279,7 @@ const getPrintableDebitNote = async (req, res) => {
                     },
                     hsnCode: product?.hsnCode || "NA",
                     rate: product?.rate || 0 ,
-                    quantity: product?.debitQuantity || 0,
+                    quantity: `${product?.debitQuantity || 0} ${product?.unitOfMeasure}`,
                     unitOfMeasure: product?.unitOfMeasure || "NA",
                     reason: product?.reasonForDebitNote || "NA",
                     amount: product?.amount || 0,
