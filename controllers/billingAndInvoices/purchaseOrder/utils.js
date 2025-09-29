@@ -37,8 +37,8 @@ const generatePurchaseOrderNumber = async (companyName) => {
 
   // Find latest invoice for this company & date
   const  latestPurchaseOrder = await  PurchaseOrder.findOne({
-    "invoiceDetails.companyName": companyName,
-    "invoiceDetails.invoiceNumber": { $regex: regex },
+    "purchaseOrderDetails.companyName": companyName,
+    "purchaseOrderDetails.purchaseOrderNumber": { $regex: regex },
   })
     .sort({ createdAt: -1 })
     .lean();

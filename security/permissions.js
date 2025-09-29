@@ -86,7 +86,22 @@ class Permissions {
         id: 'getPurchaseOrder',
         allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
+    
+      //debit note Permissions
+      createDebitNote: {
+        id: 'createDebitNote',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
 
+      updateDebitNote: {
+        id: 'updateDebitNote',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+
+      getDebitNote: {
+        id: 'getDebitNote',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
     
       
         
