@@ -67,7 +67,7 @@ const validatePricingDetails = (pricingDetails) => {
   if (pricingDetails.igst > 0 && (pricingDetails.cgst > 0 || pricingDetails.sgst > 0)) throw new Error400("Only one tax can be applicable at a time - either IGST or CGST and SGST");
   if (pricingDetails.gstApplicable < 0 || pricingDetails.igst < 0 || pricingDetails.cgst < 0 || pricingDetails.sgst < 0) throw new Error400("GST, IGST, CGST and SGST should be greater than 0");
   if (!pricingDetails.finalAmountIncludingGST) throw new Error400("Final amount including GST is required");
-  validateDiscount(pricingDetails);
+  // validateDiscount(pricingDetails);
 
   return true;
 };
