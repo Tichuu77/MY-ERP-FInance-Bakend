@@ -20,6 +20,10 @@ const purchaseOrderSchema = new mongoose.Schema({
             type: String,
             required: true
         },
+        justification: {
+            type: String,
+            required: true
+        },
     },
     vendorDetails: {
         vendorName: {

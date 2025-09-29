@@ -20,6 +20,10 @@ const saleInvoiceSchema = new mongoose.Schema({
             type: String,
             required: true
         },
+        justification: {
+            type: String,
+            required: true
+        },
 
     },
     customerDetails: {

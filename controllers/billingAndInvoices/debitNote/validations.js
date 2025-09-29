@@ -10,6 +10,8 @@ const validateDebitNoteDetails = (debitNoteDetails) => {
   if (!debitNoteDetails.debitNoteDate) throw new Error400("Debit note date is required");
   
   if (!debitNoteDetails.companyName) throw new Error400("Company name is required");
+
+  if (!debitNoteDetails.justification) throw new Error400("Justification is required");
   
   const validCompanies = ['surgisol', 'envirosolution', 'unisol', 'ignitesphere'];
   if (!validCompanies.includes(debitNoteDetails.companyName.toLowerCase())) {

@@ -16,6 +16,10 @@ const debitNoteSchema = new mongoose.Schema({
             required: true,
             enum: ['surgisol', 'envirosolution', 'unisol', 'ignitesphere']
         },
+        justification: {
+            type: String,
+            required: true
+        },
       
     },
     vendorDetails: {

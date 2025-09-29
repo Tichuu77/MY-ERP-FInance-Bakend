@@ -10,6 +10,8 @@ const validateCreditNoteDetails = (creditNoteDetails) => {
   if (!creditNoteDetails.creditNoteDate) throw new Error400("Credit note date is required");
   
   if (!creditNoteDetails.companyName) throw new Error400("Company name is required");
+
+  if (!creditNoteDetails.justification) throw new Error400("Justification is required");
   
   const validCompanies = ['surgisol', 'envirosolution', 'unisol', 'ignitesphere'];
   if (!validCompanies.includes( creditNoteDetails.companyName.toLowerCase())) {

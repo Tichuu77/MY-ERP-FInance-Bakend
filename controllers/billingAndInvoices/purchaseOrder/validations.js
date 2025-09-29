@@ -6,6 +6,7 @@ const validatePurchaseOrderDetails = (purchaseOrderDetails) => {
   if (!purchaseOrderDetails.date) throw new Error400("Purchase order date is required");
   if (!purchaseOrderDetails.companyName) throw new Error400("Company name is required");
   if (!purchaseOrderDetails.requestBy) throw new Error400("Request by is required");
+  if (!purchaseOrderDetails.justification) throw new Error400("Justification is required");
   return true;
 };
 
