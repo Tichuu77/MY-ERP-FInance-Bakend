@@ -118,6 +118,13 @@ class Permissions {
         id: 'getCreditNote',
         allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
+
+      //financial register Permissions
+
+      getFinancialRegister: {
+        id: 'getFinancialRegister',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
         
     };
   }

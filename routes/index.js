@@ -5,5 +5,6 @@ require('./auth')(routes);
 require('./ourCompanies')(routes);
 require('./invoiceNumber')(routes);
 require('./billingAndInvoices')(routes);
+require('./vouchers')(routes);
 
 module.exports = routes;
