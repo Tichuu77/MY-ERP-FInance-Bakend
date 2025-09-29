@@ -131,6 +131,13 @@ const getAllPurchaseOrders = async (req, res) => {
 
         const pipeline = [
             ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
+
+             {
+                $unwind: {
+                    path: "$productDetails",
+                    preserveNullAndEmptyArrays: true
+                }
+            },
             
             {
                 $project: {
@@ -138,14 +145,8 @@ const getAllPurchaseOrders = async (req, res) => {
                     date: "$purchaseOrderDetails.date",
                     vendorName: "$vendorDetails.vendorName",
                     vendorCode: "$vendorDetails.vendorCode",
-                    productsNames: {
-                        $map: {
-                            input: "$productDetails.productName",  
-                            as: "name",
-                            in: "$$name"
-                        }
-                    },
-                    amount: "$pricingDetails.finalAmountIncludingGST",
+                    productsName: "$productDetails.productName",
+                    amount: "$productDetails.amount",
                     approvalStatus: "$approvalForm.status",
                     createdAt: 1
                 }

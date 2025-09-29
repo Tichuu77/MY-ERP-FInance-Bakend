@@ -140,6 +140,13 @@ const getAllInvoices = async (req, res) => {
 
         const pipeline = [
             ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
+
+            {
+                $unwind: {
+                    path: "$productDetails",
+                    preserveNullAndEmptyArrays: true
+                }
+            },
             
             {
                 $project: {
@@ -147,14 +154,8 @@ const getAllInvoices = async (req, res) => {
                     invoiceDate: "$invoiceDetails.invoiceDate",
                     customerName: "$customerDetails.customerName",
                     customerCode: "$customerDetails.customerCode",
-                    productsNames: {
-                        $map: {
-                            input: "$productDetails.productName",  
-                            as: "name",
-                            in: "$$name"
-                        }
-                    },
-                    amount: "$pricingDetails.finalAmountIncludingGST",
+                    productsNames: "$productDetails.productName",
+                    amount: "$productDetails.totalAmount",
                     approvalStatus: "$approvalForm.status",
                     createdAt: 1
                 }

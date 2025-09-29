@@ -149,22 +149,29 @@ const getAllDeliveryNotes = async (req, res) => {
             },
             {
                 $addFields: {
-                    productNames: {
+                    productDetails: {
                         $cond: [
                             { $gt: [{ $size: "$saleInvoice" }, 0] },
-                            { $map: { input: { $arrayElemAt: ["$saleInvoice.productDetails", 0] }, as: "p", in: "$$p.productName" } },
-                            { $map: { input: { $arrayElemAt: ["$purchaseOrders.productDetails", 0] }, as: "p", in: "$$p.productName" } }
+                            { $arrayElemAt: ["$saleInvoice.productDetails", 0] },
+                            { $arrayElemAt: ["$purchaseOrders.productDetails", 0] }
                         ]
                     }
                 }
-            },            
+            },
+          
+            {
+                $unwind: {
+                    path: "$productDetails",
+                    preserveNullAndEmptyArrays: true
+                }
+            },
             {
                 $project: {
                     deliveryNoteNumber: "$deliveryNoteDetails.deliveryNoteNumber",
                     deliveryNoteDate: "$deliveryNoteDetails.deliveryNoteDate",
                     purchaseOrderNumber: "$deliveryNoteDetails.purchaseOrderReference",
                     salesOrderNumber: "$deliveryNoteDetails.saleOrderReference",
-                    productNames: 1,
+                    productName: "$productDetails.productName",
                     createdAt: 1
                 }
             },
@@ -178,6 +185,7 @@ const getAllDeliveryNotes = async (req, res) => {
                 }
             }
         ];
+        
         const [result] = await DeliveryNote.aggregate(pipeline);
         const deliveryNotes = (result.data || []).map((note, index) => ({
             srNo: skip + index + 1,
@@ -199,6 +207,7 @@ const getAllDeliveryNotes = async (req, res) => {
                 count: deliveryNotes.length
             }
         };
+        
         ApiResponseHandler.success(req, res, response, "Delivery Notes fetched successfully");
     }
     catch (error) {
@@ -239,7 +248,7 @@ const getGeneratedDeliveryNotes = async (req, res) => {
                 deliveryNoteDate: deliveryNote.deliveryNoteDetails.deliveryNoteDate || "NA",
                 deliveryNote: deliveryNote.deliveryNoteDetails.deliveryNoteNumber || "NA",
 
-                dispatchedBy: deliveryNote.dispatchDetails.despatchMode || "NA",
+                dispatchedBy: deliveryNote.dispatchDetails.dispatchMode || "NA",
                 dispatchedDate: deliveryNote.dispatchDetails.dispatchedDate || "NA",
                 purchaseOrderNumber: deliveryNote?.deliveryNoteDetails?.purchaseOrderReference || "NA",
                 saleOrderNumber: deliveryNote?.deliveryNoteDetails?.saleOrderReference || "NA",
