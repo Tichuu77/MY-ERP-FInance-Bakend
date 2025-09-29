@@ -285,7 +285,7 @@ const getPrintableDebitNote = async (req, res) => {
                     amount: product?.amount || 0,
                 }
             }),
-            totalAmount: purchaseOrder?.pricingDetails?.finalAmountIncludingGST || 0,
+            totalAmount: debitNote?.paymentStatus?.purchaseOrderAmount|| 0,
             approvalFormDetails: purchaseOrder?.approvalForm,
             _id: purchaseOrder._id
         }

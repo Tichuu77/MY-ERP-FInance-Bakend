@@ -107,6 +107,12 @@ const validateImcrCode = (imcrCode) => {
     const re = /^[0-9]{9}$/;
     return re.test(String(imcrCode));
 }
+
+const validateTime = (time) => {
+    // Matches times like 12:30 am, 01:45 PM, 9:05 Am, etc.
+    const re = /^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(am|pm)$/i;
+    return re.test(String(time).trim());
+}
 module.exports = {validEmail,
                   validPhone,
                   uniqueEmail, 
@@ -122,4 +128,5 @@ module.exports = {validEmail,
                   validateAadhar,
                   validatePincode,
                   validateImcrCode,
+                  validateTime,
                 };

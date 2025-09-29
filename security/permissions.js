@@ -103,7 +103,21 @@ class Permissions {
         allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
     
-      
+      //credit note Permissions
+      createCreditNote: {
+        id: 'createCreditNote',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+
+      updateCreditNote: {
+        id: 'updateCreditNote',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+
+      getCreditNote: {
+        id: 'getCreditNote',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
         
     };
   }
