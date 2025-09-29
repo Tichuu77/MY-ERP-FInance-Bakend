@@ -1,14 +1,12 @@
-const SaleInvoice = require("../../../models/billingAndInvoices/saleInvoice");
-const ApiResponseHandler = require("../../../utils/responseHandler");
+ const ApiResponseHandler = require("../../../utils/responseHandler");
 const validations = require("./validations");
-const { handleUpdate, generatePurchaseOrderNumber } = require("./utils");
+const {generatePurchaseOrderNumber,updatePurchaseOrder} = require("../utils");
 const Error400 = require("../../../errors/Error400");
 const Error404 = require("../../../errors/Error404");
 const mongoose = require("mongoose");
 const cloudinaryServices = require("../../../services/cloudinary");
 const DeliveryNote = require("../../../models/billingAndInvoices/deliveryNote");
 const PurchaseOrder = require("../../../models/billingAndInvoices/purchaseOrder");
-const purchaseOrder = require("../../../routes/billingAndInvoices/purchaseOrder");
 
 
 const createOrder = async (req, res) => {
@@ -75,7 +73,7 @@ const updateInvoice = async (req, res) => {
             purchaseOrder.eWayBillDetails.eWayBillUploaded = eWayBillUploaded  
         }
 
-        handleUpdate(purchaseOrder, {  purchaseOrderDetails, vendorDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
+        updatePurchaseOrder(purchaseOrder, {  purchaseOrderDetails, vendorDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
 
         validations.validatePurchaseOrderDetails(purchaseOrder.purchaseOrderDetails);
         validations.validateVendorDetails(purchaseOrder.vendorDetails);

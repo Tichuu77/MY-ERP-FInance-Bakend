@@ -1,7 +1,7 @@
 const SaleInvoice = require("../../../models/billingAndInvoices/saleInvoice");
 const ApiResponseHandler = require("../../../utils/responseHandler");
 const validations = require("./validations");
-const { generateInvoiceNumber, handleUpdate } = require("./utils");
+const {generateInvoiceNumber, updateSaleInvoice } = require("../utils");
 const Error400 = require("../../../errors/Error400");
 const Error404 = require("../../../errors/Error404");
 const mongoose = require("mongoose");
@@ -84,7 +84,7 @@ const updateInvoice = async (req, res) => {
         // }
 
 
-        handleUpdate(saleInvoice, { invoiceDetails, customerDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
+        updateSaleInvoice(saleInvoice, { invoiceDetails, customerDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
 
         validations.validateInvoiceDetails(saleInvoice.invoiceDetails);
         validations.validateCustomerDetails(saleInvoice.customerDetails);

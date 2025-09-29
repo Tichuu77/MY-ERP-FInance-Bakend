@@ -1,7 +1,7 @@
 const CreditNote = require("../../../models/billingAndInvoices/creditNote");
 const ApiResponseHandler = require("../../../utils/responseHandler");
 const validations = require("./validations");
-const { handleUpdate, generateCreditNoteNumber } = require("./utils");
+const { updateCreditNoteFunc, generateCreditNoteNumber } = require("../utils");
 const Error400 = require("../../../errors/Error400");
 const Error404 = require("../../../errors/Error404");
 const mongoose = require("mongoose");
@@ -79,7 +79,7 @@ const updateCreditNote = async (req, res) => {
             creditNote.approvalForm.uploadedProof = uploadedProof;
         }
  
-        handleUpdate(creditNote, { creditNoteDetails, customerDetails, productDetails, paymentStatus, approvalForm });
+        updateCreditNoteFunc(creditNote, { creditNoteDetails, customerDetails, productDetails, paymentStatus, approvalForm });
  
         validations.validateCreditNoteDetails(creditNote.creditNoteDetails);
         validations.validateCustomerDetails(creditNote.customerDetails);

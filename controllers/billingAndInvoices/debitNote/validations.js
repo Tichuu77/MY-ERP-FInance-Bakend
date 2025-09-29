@@ -1,5 +1,5 @@
 const Error400 = require("../../../errors/Error400");
-const { validatePincode, validPhone, validEmail } = require("../../../utils/validation");
+const {  validPhone,  validateTime } = require("../../../utils/validation");
 
 /**
  * Validate debit note details section
@@ -141,6 +141,11 @@ const validateApprovalForm = (approvalForm) => {
   if (!validPhone(approvalForm.contactNumber)) throw new Error400("Invalid contact number");
   
   if (!approvalForm.date) throw new Error400("Approval date is required");
+
+   if(!approvalForm.time) throw new Error400("Approval time is required");
+  
+    if(!validateTime(approvalForm.time)) throw new Error400("Invalid approval time it should be in HH:MM AM/PM format");
+    
   
   if (!approvalForm.approvalReceivedByName) throw new Error400("Approval received by name is required");
   

@@ -1,7 +1,7 @@
 const ApiResponseHandler = require("../../../utils/responseHandler");
 const validations = require("./validations");
 const DeliveryNote = require("../../../models/billingAndInvoices/deliveryNote");
-const { generateDeliveryNoteNumber, handleUpdate } = require("./utils");
+const { generateDeliveryNoteNumber, updateDeliveryNoteFunc} = require("../utils");
 const cloudinaryServices = require("../../../services/cloudinary");
 const { default: mongoose } = require("mongoose");
 const SaleInvoice = require("../../../models/billingAndInvoices/saleInvoice");
@@ -66,7 +66,7 @@ const updateDeliveryNote = async (req, res) => {
 
         const oldDeliveryReferenceDocument = deliveryNote.dispatchDetails.deliveryReferenceDocument
 
-        handleUpdate(deliveryNote, { deliveryNoteDetails, dispatchDetails, statusDetails })
+        updateDeliveryNoteFunc(deliveryNote, { deliveryNoteDetails, dispatchDetails, statusDetails })
 
         // Validate all sections
         await validations.validateDeliveryNoteDetails(deliveryNote.deliveryNoteDetails);

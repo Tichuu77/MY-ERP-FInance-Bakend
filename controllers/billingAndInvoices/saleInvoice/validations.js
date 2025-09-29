@@ -1,5 +1,5 @@
 const Error400 = require("../../../errors/Error400");
-const { validatePincode, validPhone, validEmail } = require("../../../utils/validation");
+const { validatePincode, validPhone, validEmail, validateTime } = require("../../../utils/validation");
 
 const validateInvoiceDetails = (invoiceDetails) => {
   if (!invoiceDetails) throw new Error400("Invoice details are required");
@@ -85,6 +85,10 @@ const validateApprovalForm = (approvalForm) => {
   if (!approvalForm.contactNumber) throw new Error400("Contact number is required");
   if (!validPhone(approvalForm.contactNumber)) throw new Error400("Invalid contact number");
   if (!approvalForm.date) throw new Error400("Approval date is required");
+  if (!approvalForm.time) throw new Error400("Approval time is required");
+
+  if (!validateTime(approvalForm.time)) throw new Error400("Invalid approval time it should be in HH:MM AM/PM format");
+
   if (!approvalForm.approvalReceivedByName) throw new Error400("Approval received by name is required");
   if (!approvalForm.uploadedProof) throw new Error400("Uploaded proof is required");
   if (!approvalForm.status) throw new Error400("Approval status is required");
@@ -134,8 +138,6 @@ function validateDiscount(pricingDetails) {
 
     const expectedFinal = Number(totalOrderValueWithoutGST) +
       Number(totalOrderValueWithoutGST * (Number(gstApplicable) / 100));
-    
-      console.log(expectedFinal, finalAmountIncludingGST);
     if (Math.round(finalAmountIncludingGST) !== Math.round(expectedFinal))
       throw new Error400("Final amount including GST must equal (Order Value + GST)");
   }

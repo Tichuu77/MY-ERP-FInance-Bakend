@@ -174,6 +174,10 @@ const purchaseOrderSchema = new mongoose.Schema({
             type: Date,
             required: true
         },
+        time: {
+            type: String,
+            required: true
+        },
         approvalReceivedByName: {
             type: String,
             required: true

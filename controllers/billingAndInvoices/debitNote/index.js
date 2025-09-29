@@ -2,7 +2,7 @@ const DebitNote = require("../../../models/billingAndInvoices/debitNote");
 const PurchaseOrder = require("../../../models/billingAndInvoices/purchaseOrder");
 const ApiResponseHandler = require("../../../utils/responseHandler");
 const validations = require("./validations");
-const { handleUpdate, generateDebitNoteNumber } = require("./utils");
+const { updateDebitNoteFunc, generateDebitNoteNumber } = require("../utils");
 const Error400 = require("../../../errors/Error400");
 const Error404 = require("../../../errors/Error404");
 const mongoose = require("mongoose");
@@ -79,7 +79,7 @@ const updateDebitNote = async (req, res) => {
             debitNote.approvalForm.uploadedProof = uploadedProof;
         }
  
-        handleUpdate(debitNote, { debitNoteDetails, vendorDetails, productDetails, paymentStatus, approvalForm });
+        updateDebitNoteFunc(debitNote, { debitNoteDetails, vendorDetails, productDetails, paymentStatus, approvalForm });
  
         validations.validateDebitNoteDetails(debitNote.debitNoteDetails);
         validations.validateVendorDetails(debitNote.vendorDetails);
