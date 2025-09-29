@@ -242,7 +242,7 @@ const getGeneratedPurchaseOrder = async (req, res) => {
                 supplierName: purchaseOrder.vendorDetails.vendorName || "NA",
                 supplierAddress: purchaseOrder.vendorDetails.supplierAddress || "NA",
                 requestBy: purchaseOrder.purchaseOrderDetails?.requestBy || "NA",
-                deliveryDate: deliveryNote?.statusDetails?.deliveryDate || "NA",
+                deliveryDate: deliveryNote?.dispatchDetails?.deliveryDate || "NA",
 
              },
             productDetails: purchaseOrder.productDetails.map((product )=>{

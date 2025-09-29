@@ -74,7 +74,7 @@ const updateDeliveryNote = async (req, res) => {
         validations.validateStatusDetails(deliveryNote.statusDetails);
         await deliveryNote.save();
         if(req.files){
-            if (oldDeliveryReferenceDocument.toString() !== dispatchDetails?.deliveryReferenceDocument.toString()) {
+            if (oldDeliveryReferenceDocument && dispatchDetails?.deliveryReferenceDocument && oldDeliveryReferenceDocument.toString() !== dispatchDetails?.deliveryReferenceDocument.toString()) {
             await cloudinaryServices.deleteFromCloudinary(oldDeliveryReferenceDocument);
         }
         }
@@ -141,10 +141,10 @@ const getAllDeliveryNotes = async (req, res) => {
             },
             {
                 $lookup: {
-                    from: "purchaseinvoices",
+                    from: "purchaseorders",
                     localField: "deliveryNoteDetails.purchaseOrderReference",
-                    foreignField: "invoiceDetails.invoiceNumber",
-                    as: "purchaseInvoice"
+                    foreignField: "purchaseOrderDetails.purchaseOrderNumber",
+                    as: "purchaseOrders"
                 }
             },
             {
@@ -153,7 +153,7 @@ const getAllDeliveryNotes = async (req, res) => {
                         $cond: [
                             { $gt: [{ $size: "$saleInvoice" }, 0] },
                             { $map: { input: { $arrayElemAt: ["$saleInvoice.productDetails", 0] }, as: "p", in: "$$p.productName" } },
-                            { $map: { input: { $arrayElemAt: ["$purchaseInvoice.productDetails", 0] }, as: "p", in: "$$p.productName" } }
+                            { $map: { input: { $arrayElemAt: ["$purchaseOrders.productDetails", 0] }, as: "p", in: "$$p.productName" } }
                         ]
                     }
                 }

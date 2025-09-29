@@ -46,6 +46,9 @@ const deliveryNoteSchema = new mongoose.Schema({
         deliveryReferenceDocument: {
             type: String,
             required: true
+        },
+         deliveryDate:{
+            type: Date
         }
     },
     statusDetails: {
@@ -54,9 +57,6 @@ const deliveryNoteSchema = new mongoose.Schema({
             required: true,
             enum: ['pendingWithTransporter', 'returned', 'notDelivered', 'delivered']
         },
-        deliveryDate:{
-            type: Date
-        }
     }
 })
 
