@@ -1,12 +1,12 @@
-const CreditNote = require("../../../models/billingAndInvoices/creditNote");
-const ApiResponseHandler = require("../../../utils/responseHandler");
-const validations = require("./validations");
-const { updateCreditNoteFunc, generateCreditNoteNumber } = require("../utils");
-const Error400 = require("../../../errors/Error400");
-const Error404 = require("../../../errors/Error404");
+const CreditNote = require("../../models/billingAndInvoices/creditNote");
+const ApiResponseHandler = require("../../utils/responseHandler");
+const {validateCreditNote} = require("./validations/creditNote");
+const { updateCreditNoteFunc, generateCreditNoteNumber } = require("./utils");
+const Error400 = require("../../errors/Error400");
+const Error404 = require("../../errors/Error404");
 const mongoose = require("mongoose");
-const cloudinaryServices = require("../../../services/cloudinary");
-const SaleInvoice = require("../../../models/billingAndInvoices/saleInvoice");
+const cloudinaryServices = require("../../services/cloudinary");
+const SaleInvoice = require("../../models/billingAndInvoices/saleInvoice");
 
  
 const createCreditNote = async (req, res) => {
@@ -14,16 +14,14 @@ const createCreditNote = async (req, res) => {
         const { creditNoteDetails, customerDetails, productDetails, paymentStatus, approvalForm } = req.body;
         const { uploadedProof } = req.files;
 
-        approvalForm.uploadedProof = uploadedProof?.length > 0 ? uploadedProof[0]?.path : null;
+        if (approvalForm) {
+            approvalForm.uploadedProof = uploadedProof?.length > 0 ? uploadedProof[0]?.path : null;
+        }
 
         const creditNoteNumber = await  generateCreditNoteNumber(creditNoteDetails?.companyName);
         creditNoteDetails.creditNoteNumber = creditNoteNumber;
 
-        validations.validateCreditNoteDetails(creditNoteDetails);
-        validations.validateCustomerDetails(customerDetails);
-        validations.validateProductDetails(productDetails);
-        validations.validatePaymentStatus(paymentStatus);
-        validations.validateApprovalForm(approvalForm);
+        await validateCreditNote({creditNoteDetails, customerDetails, productDetails, paymentStatus, approvalForm});
 
         const  saleInvoice = await  SaleInvoice.findOne({
             "invoiceDetails.invoiceNumber": customerDetails.saleInvoice
@@ -81,11 +79,7 @@ const updateCreditNote = async (req, res) => {
  
         updateCreditNoteFunc(creditNote, { creditNoteDetails, customerDetails, productDetails, paymentStatus, approvalForm });
  
-        validations.validateCreditNoteDetails(creditNote.creditNoteDetails);
-        validations.validateCustomerDetails(creditNote.customerDetails);
-        validations.validateProductDetails(creditNote.productDetails);
-        validations.validatePaymentStatus(creditNote.paymentStatus);
-        validations.validateApprovalForm(creditNote.approvalForm);
+        await validateCreditNote( creditNote);
  
         if (customerDetails?.saleInvoice && customerDetails.saleInvoice !== creditNote.customerDetails.saleInvoice) {
             const saleInvoice = await SaleInvoice.findOne({

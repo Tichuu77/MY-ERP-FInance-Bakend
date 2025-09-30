@@ -32,6 +32,10 @@ const validateDeliveryNoteDetails = async (deliveryNoteDetails) => {
     if (!purchaseOrder) {
       throw new Error400("Invalid purchase order reference");
     }
+
+    if(deliveryNoteDetails.saleOrderReference){ 
+      deliveryNoteDetails.saleOrderReference = undefined
+    }
   }
   
   if (deliveryNoteDetails.deliveryNoteType === 'sales') {
@@ -43,6 +47,10 @@ const validateDeliveryNoteDetails = async (deliveryNoteDetails) => {
 
     if (!saleInvoice) {
       throw new Error400("Invalid sale order reference");
+    }
+
+    if(deliveryNoteDetails.purchaseOrderReference){
+      deliveryNoteDetails.purchaseOrderReference = undefined
     }
   }
   
@@ -79,11 +87,11 @@ const validateStatusDetails = (statusDetails) => {
   return true;
 };
 
-const validateDeliveryNote = (deliveryNoteData) => {
+const validateDeliveryNote =  async (deliveryNoteData) => {
   if (!deliveryNoteData) throw new Error400("Delivery note data is required");
   
   // Validate all sections
-  validateDeliveryNoteDetails(deliveryNoteData.deliveryNoteDetails);
+  await validateDeliveryNoteDetails(deliveryNoteData.deliveryNoteDetails);
   validateDespatchDetails(deliveryNoteData.dispatchDetails);
   validateStatusDetails(deliveryNoteData.statusDetails);
   

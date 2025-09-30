@@ -1,11 +1,11 @@
-const ApiResponseHandler = require("../../../utils/responseHandler");
-const validations = require("./validations");
-const DeliveryNote = require("../../../models/billingAndInvoices/deliveryNote");
-const { generateDeliveryNoteNumber, updateDeliveryNoteFunc} = require("../utils");
-const cloudinaryServices = require("../../../services/cloudinary");
+const ApiResponseHandler = require("../../utils/responseHandler");
+const { validateDeliveryNote} = require("./validations/deliveryNote");
+const DeliveryNote = require("../../models/billingAndInvoices/deliveryNote");
+const { generateDeliveryNoteNumber, updateDeliveryNoteFunc} = require("./utils");
+const cloudinaryServices = require("../../services/cloudinary");
 const { default: mongoose } = require("mongoose");
-const SaleInvoice = require("../../../models/billingAndInvoices/saleInvoice");
-const Error404 = require("../../../errors/Error404");
+const SaleInvoice = require("../../models/billingAndInvoices/saleInvoice");
+const Error404 = require("../../errors/Error404");
 
 
 const createDeliveryNote = async (req, res) => {
@@ -20,9 +20,7 @@ const createDeliveryNote = async (req, res) => {
         deliveryNoteDetails.deliveryNoteNumber = deliveryNoteNumber;
 
         // Validate all sections
-        await validations.validateDeliveryNoteDetails(deliveryNoteDetails);
-        validations.validateDespatchDetails(dispatchDetails);
-        validations.validateStatusDetails(statusDetails);
+        await  validateDeliveryNote({ deliveryNoteDetails, dispatchDetails, statusDetails });
 
         const deliveryNote = await DeliveryNote.create({ deliveryNoteDetails, dispatchDetails, statusDetails });
         ApiResponseHandler.success(req, res, deliveryNote.toJSON(), "Delivery Note fetched successfully");
@@ -69,9 +67,8 @@ const updateDeliveryNote = async (req, res) => {
         updateDeliveryNoteFunc(deliveryNote, { deliveryNoteDetails, dispatchDetails, statusDetails })
 
         // Validate all sections
-        await validations.validateDeliveryNoteDetails(deliveryNote.deliveryNoteDetails);
-        validations.validateDespatchDetails(deliveryNote.dispatchDetails);
-        validations.validateStatusDetails(deliveryNote.statusDetails);
+        await  validateDeliveryNote(deliveryNote);
+        
         await deliveryNote.save();
         if(req.files){
             if (oldDeliveryReferenceDocument && dispatchDetails?.deliveryReferenceDocument && oldDeliveryReferenceDocument.toString() !== dispatchDetails?.deliveryReferenceDocument.toString()) {

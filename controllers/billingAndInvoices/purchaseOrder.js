@@ -1,31 +1,31 @@
- const ApiResponseHandler = require("../../../utils/responseHandler");
-const validations = require("./validations");
-const {generatePurchaseOrderNumber,updatePurchaseOrder} = require("../utils");
-const Error400 = require("../../../errors/Error400");
-const Error404 = require("../../../errors/Error404");
+ const ApiResponseHandler = require("../../utils/responseHandler");
+const {validatePurchaseOrder} = require("./validations/purchaseOrder");
+const {generatePurchaseOrderNumber,updatePurchaseOrder} = require("./utils");
+const Error400 = require("../../errors/Error400");
+const Error404 = require("../../errors/Error404");
 const mongoose = require("mongoose");
-const cloudinaryServices = require("../../../services/cloudinary");
-const DeliveryNote = require("../../../models/billingAndInvoices/deliveryNote");
-const PurchaseOrder = require("../../../models/billingAndInvoices/purchaseOrder");
+const cloudinaryServices = require("../../services/cloudinary");
+const DeliveryNote = require("../../models/billingAndInvoices/deliveryNote");
+const PurchaseOrder = require("../../models/billingAndInvoices/purchaseOrder");
 
 
 const createOrder = async (req, res) => {
     try {
         const { purchaseOrderDetails, vendorDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails } = req.body
         const { uploadedProof, eWayBillUploaded } = req.files
+        
+        if(approvalForm){
+           approvalForm.uploadedProof = uploadedProof?.length > 0 ? uploadedProof[0]?.path : null;
+        }
 
-        approvalForm.uploadedProof = uploadedProof?.length > 0 ? uploadedProof[0]?.path : null;
-        eWayBillDetails.eWayBillUploaded = eWayBillUploaded?.length > 0 ? eWayBillUploaded[0]?.path : null;
-
+        if (eWayBillDetails) {
+            eWayBillDetails.eWayBillUploaded = eWayBillUploaded?.length > 0 ? eWayBillUploaded[0]?.path : null;
+        }
+        
         const  purchaseOrderNumber = await generatePurchaseOrderNumber(purchaseOrderDetails?.companyName);
         purchaseOrderDetails.purchaseOrderNumber = purchaseOrderNumber
 
-        validations.validatePurchaseOrderDetails(purchaseOrderDetails);
-        validations.validateVendorDetails(vendorDetails);
-        validations.validateProductDetails(productDetails);
-        validations.validatePricingDetails(pricingDetails);
-        validations.validateApprovalForm(approvalForm);
-        validations.validateEWayBillDetails(eWayBillDetails);
+        validatePurchaseOrder({purchaseOrderDetails, vendorDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails});
 
         const  purchaseOrder = await PurchaseOrder.create({  purchaseOrderDetails,  vendorDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
 
@@ -75,12 +75,7 @@ const updateInvoice = async (req, res) => {
 
         updatePurchaseOrder(purchaseOrder, {  purchaseOrderDetails, vendorDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
 
-        validations.validatePurchaseOrderDetails(purchaseOrder.purchaseOrderDetails);
-        validations.validateVendorDetails(purchaseOrder.vendorDetails);
-        validations.validateProductDetails(purchaseOrder.productDetails);
-        validations.validatePricingDetails(purchaseOrder.pricingDetails);
-        validations.validateApprovalForm(purchaseOrder.approvalForm);
-        validations.validateEWayBillDetails(purchaseOrder.eWayBillDetails);
+        validatePurchaseOrder(purchaseOrder)
 
         await purchaseOrder.save()
 

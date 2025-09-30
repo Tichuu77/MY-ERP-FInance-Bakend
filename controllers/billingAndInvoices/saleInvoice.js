@@ -1,31 +1,31 @@
-const SaleInvoice = require("../../../models/billingAndInvoices/saleInvoice");
-const ApiResponseHandler = require("../../../utils/responseHandler");
-const validations = require("./validations");
-const {generateInvoiceNumber, updateSaleInvoice } = require("../utils");
-const Error400 = require("../../../errors/Error400");
-const Error404 = require("../../../errors/Error404");
+const SaleInvoice = require("../../models/billingAndInvoices/saleInvoice");
+const ApiResponseHandler = require("../../utils/responseHandler");
+const  {validateSaleInvoice} = require("./validations/saleInvoice");
+const {generateInvoiceNumber, updateSaleInvoice } = require("./utils");
+const Error400 = require("../../errors/Error400");
+const Error404 = require("../../errors/Error404");
 const mongoose = require("mongoose");
-const cloudinaryServices = require("../../../services/cloudinary");
-const DeliveryNote = require("../../../models/billingAndInvoices/deliveryNote");
+const cloudinaryServices = require("../../services/cloudinary");
+const DeliveryNote = require("../../models/billingAndInvoices/deliveryNote");
 
 
 const createInvoice = async (req, res) => {
     try {
         const { invoiceDetails, customerDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails } = req.body
         const { uploadedProof, eWayBillUploaded } = req.files
-
-        approvalForm.uploadedProof = uploadedProof?.length > 0 ? uploadedProof[0]?.path : null;
-        eWayBillDetails.eWayBillUploaded = eWayBillUploaded?.length > 0 ? eWayBillUploaded[0]?.path : null;
+        
+        if(approvalForm){
+           approvalForm.uploadedProof = uploadedProof?.length > 0 ? uploadedProof[0]?.path : null;
+        }
+       
+        if (eWayBillDetails) {
+            eWayBillDetails.eWayBillUploaded = eWayBillUploaded?.length > 0 ? eWayBillUploaded[0]?.path : null;
+        }
 
         const invoiceNumber = await generateInvoiceNumber(invoiceDetails?.companyName);
         invoiceDetails.invoiceNumber = invoiceNumber
 
-        validations.validateInvoiceDetails(invoiceDetails);
-        validations.validateCustomerDetails(customerDetails);
-        validations.validateProductDetails(productDetails);
-        validations.validatePricingDetails(pricingDetails);
-        validations.validateApprovalForm(approvalForm);
-        validations.validateEWayBillDetails(eWayBillDetails);
+        validateSaleInvoice({invoiceDetails, customerDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails});
 
         const saleInvoice = await SaleInvoice.create({ invoiceDetails, customerDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
 
@@ -86,13 +86,7 @@ const updateInvoice = async (req, res) => {
 
         updateSaleInvoice(saleInvoice, { invoiceDetails, customerDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
 
-        validations.validateInvoiceDetails(saleInvoice.invoiceDetails);
-        validations.validateCustomerDetails(saleInvoice.customerDetails);
-        validations.validateProductDetails(saleInvoice.productDetails);
-        validations.validatePricingDetails(saleInvoice.pricingDetails);
-        validations.validateApprovalForm(saleInvoice.approvalForm);
-        validations.validateEWayBillDetails(saleInvoice.eWayBillDetails);
-
+        validateSaleInvoice( saleInvoice);
         await saleInvoice.save()
 
         if (oldUploadedProof.toString() !== saleInvoice.approvalForm.uploadedProof.toString()) {

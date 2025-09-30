@@ -1,12 +1,12 @@
-const DebitNote = require("../../../models/billingAndInvoices/debitNote");
-const PurchaseOrder = require("../../../models/billingAndInvoices/purchaseOrder");
-const ApiResponseHandler = require("../../../utils/responseHandler");
-const validations = require("./validations");
-const { updateDebitNoteFunc, generateDebitNoteNumber } = require("../utils");
-const Error400 = require("../../../errors/Error400");
-const Error404 = require("../../../errors/Error404");
+const DebitNote = require("../../models/billingAndInvoices/debitNote");
+const PurchaseOrder = require("../../models/billingAndInvoices/purchaseOrder");
+const ApiResponseHandler = require("../../utils/responseHandler");
+const {validateDebitNote} = require("./validations/debitNote");
+const { updateDebitNoteFunc, generateDebitNoteNumber } = require("./utils");
+const Error400 = require("../../errors/Error400");
+const Error404 = require("../../errors/Error404");
 const mongoose = require("mongoose");
-const cloudinaryServices = require("../../../services/cloudinary");
+const cloudinaryServices = require("../../services/cloudinary");
 
  
 const createDebitNote = async (req, res) => {
@@ -14,16 +14,13 @@ const createDebitNote = async (req, res) => {
         const { debitNoteDetails, vendorDetails, productDetails, paymentStatus, approvalForm } = req.body;
         const { uploadedProof } = req.files;
 
-        approvalForm.uploadedProof = uploadedProof?.length > 0 ? uploadedProof[0]?.path : null;
-
+        if(approvalForm){
+            approvalForm.uploadedProof = uploadedProof?.length > 0 ? uploadedProof[0]?.path : null;
+        }
         const debitNoteNumber = await generateDebitNoteNumber(debitNoteDetails?.companyName);
         debitNoteDetails.debitNoteNumber = debitNoteNumber;
 
-        validations.validateDebitNoteDetails(debitNoteDetails);
-        validations.validateVendorDetails(vendorDetails);
-        validations.validateProductDetails(productDetails);
-        validations.validatePaymentStatus(paymentStatus);
-        validations.validateApprovalForm(approvalForm);
+       await validateDebitNote({debitNoteDetails, vendorDetails, productDetails, paymentStatus, approvalForm});
 
         const purchaseOrder = await PurchaseOrder.findOne({
             "purchaseOrderDetails.purchaseOrderNumber": vendorDetails.purchaseOrder
@@ -81,12 +78,8 @@ const updateDebitNote = async (req, res) => {
  
         updateDebitNoteFunc(debitNote, { debitNoteDetails, vendorDetails, productDetails, paymentStatus, approvalForm });
  
-        validations.validateDebitNoteDetails(debitNote.debitNoteDetails);
-        validations.validateVendorDetails(debitNote.vendorDetails);
-        validations.validateProductDetails(debitNote.productDetails);
-        validations.validatePaymentStatus(debitNote.paymentStatus);
-        validations.validateApprovalForm(debitNote.approvalForm);
- 
+        await validateDebitNote(debitNote);
+
         if (vendorDetails?.purchaseOrder && vendorDetails.purchaseOrder !== debitNote.vendorDetails.purchaseOrder) {
             const purchaseOrder = await PurchaseOrder.findOne({
                 "purchaseOrderDetails.purchaseOrderNumber": vendorDetails.purchaseOrder
