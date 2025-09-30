@@ -29,7 +29,7 @@ const createInvoice = async (req, res) => {
 
         const saleInvoice = await SaleInvoice.create({ invoiceDetails, customerDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
 
-        ApiResponseHandler.success(req, res, saleInvoice.toJSON(), "Invoice created successfully");
+        ApiResponseHandler.success(req, res, saleInvoice.toJSON(), "Invoice created successfully", 201);
 
     } catch (error) {
         if (process.env.NODE_ENV === "development") console.log(error);

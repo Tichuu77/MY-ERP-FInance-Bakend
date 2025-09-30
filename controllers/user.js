@@ -73,7 +73,7 @@ const createUser = async (req, res) => {
 
         const user = newUser.toObject();
 
-        ApiResponseHandler.success(req, res, user, "User created successfully");
+        ApiResponseHandler.success(req, res, user, "User created successfully", 201);
     }
     catch (err) {
        if(process.env.NODE_ENV === "development") console.log(err);

@@ -23,7 +23,7 @@ const createDeliveryNote = async (req, res) => {
         await  validateDeliveryNote({ deliveryNoteDetails, dispatchDetails, statusDetails });
 
         const deliveryNote = await DeliveryNote.create({ deliveryNoteDetails, dispatchDetails, statusDetails });
-        ApiResponseHandler.success(req, res, deliveryNote.toJSON(), "Delivery Note fetched successfully");
+        ApiResponseHandler.success(req, res, deliveryNote.toJSON(), "Delivery Note created successfully", 201);
     }
     catch (error) {
         if (process.env.NODE_ENV === "development") console.log(error);

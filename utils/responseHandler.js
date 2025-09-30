@@ -1,6 +1,6 @@
  module.exports = class ApiResponseHandler {
  
-  static  success(req, res,statusCode=200, payload,message) {
+  static  success(req, res, payload,message,statusCode=200) {
     if (payload !== undefined) {
       res.status(statusCode)
       .json({success:res.success===undefined?

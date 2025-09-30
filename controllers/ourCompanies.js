@@ -106,7 +106,7 @@ const addCompany = async (req, res) => {
         });
 
 
-        ApiResponseHandler.success(req, res, ourCompany.toJSON(), "Company added successfully");
+        ApiResponseHandler.success(req, res, ourCompany.toJSON(), "Company added successfully", 201);
     }
     catch (err) {
        if(process.env.NODE_ENV === "development") console.log(err);

@@ -29,7 +29,7 @@ const createOrder = async (req, res) => {
 
         const  purchaseOrder = await PurchaseOrder.create({  purchaseOrderDetails,  vendorDetails, productDetails, pricingDetails, approvalForm, eWayBillDetails })
 
-        ApiResponseHandler.success(req, res, purchaseOrder.toJSON(), "purchaseOrder created successfully");
+        ApiResponseHandler.success(req, res, purchaseOrder.toJSON(), "purchaseOrder created successfully", 201);
 
     } catch (error) {
         if (process.env.NODE_ENV === "development") console.log(error);

@@ -41,7 +41,7 @@ const createBankAccount = async (req, res) => {
             mortgage,
             otherRelation
         });
-        ApiResponseHandler.success(req, res,201, bankAccount.toJSON(), "Bank Account created successfully");
+        ApiResponseHandler.success(req, res, bankAccount.toJSON(), "Bank Account created successfully", 201);
     } catch (error) {
         if (process.env.NODE_ENV === "development") console.log(error);
         ApiResponseHandler.error(req, res, error);
