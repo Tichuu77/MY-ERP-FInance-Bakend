@@ -6,10 +6,27 @@ const controller = require('../../controllers/vouchers/bankAccount');
  
 router.post(
   '',
-  check(Permissions.values.createCreditNote),
+  check(Permissions.values.createBankAccount),
   controller.createBankAccount
 );
  
+router.put(
+  '/:id',
+  check(Permissions.values.updateBankAccount),
+  controller.updateBankAccount
+);
+
+router.get(
+  '',
+  check(Permissions.values.getBankAccount),
+  controller.getAllBankAccounts
+);
+
+router.get(
+  '/:id',
+  check(Permissions.values.getBankAccount),
+  controller.getBankAccount
+);
  
  
 

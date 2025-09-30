@@ -1,7 +1,7 @@
 const Error400 = require("../../../errors/Error400");
 const { validateAccountNumber, validateIfsc } = require("../../../utils/validation");
 
-const validateBankaccount = (bankaccount) => {
+const validateBankAccount = (bankaccount) => {
     if (!bankaccount.bankAccountName) throw new Error400("Bank account name is required");
     if (!bankaccount.bankBranchName) throw new Error400("Bank branch name is required");
     if (!bankaccount.accountNumber) throw new Error400("Account number is required");
@@ -15,7 +15,13 @@ const validateBankaccount = (bankaccount) => {
     if(!validateIfsc(bankaccount.ifscCode)) throw new Error400("Invalid IFSC code");
     if (!bankaccount.accountHolderName) throw new Error400("Account holder name is required");
     if (!bankaccount.accountOpeningDate) throw new Error400("Account opening date is required");
+    if (bankaccount.anyOtherRelationWithBank) {
+        const validAnyOtherRelationWithBank = ['demat','cashLessInsurance', 'loan','payroll','accidential', 'anyOther'];
+        if (!validAnyOtherRelationWithBank.includes(bankaccount.anyOtherRelationWithBank.toLowerCase())) {
+            throw new Error400("Invalid anyOtherRelationWithBank. Must be one of: demat, cashLessInsurance, loan, payroll, accidential, anyOther");
+        }
+    }
     return true;
 }
 
-module.exports = validateBankaccount ;
+module.exports = validateBankAccount ;
