@@ -1,6 +1,7 @@
 
  const { get } = require('mongoose');
-const  Roles = require('./roles')
+const  Roles = require('./roles');
+const { createBankAccount } = require('../controllers/vouchers/bankAccount');
  
  const roles= Roles.values
 
@@ -125,7 +126,24 @@ class Permissions {
         id: 'getFinancialRegister',
         allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
-        
+      
+      //bankAccount Permissions
+      getBankAccount: {
+        id: 'getBankAccount',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+      createBankAccount: {
+        id: 'createBankAccount',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+      updateBankAccount: {
+        id: 'updateBankAccount',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
+      deleteBankAccount: {
+        id: 'deleteBankAccount',
+        allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
+      },
     };
   }
 
