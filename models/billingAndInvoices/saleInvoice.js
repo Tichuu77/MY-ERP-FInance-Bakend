@@ -94,6 +94,10 @@ const saleInvoiceSchema = new mongoose.Schema({
             type: String,
             required: true
         },
+        lotNumber: {
+            type: String,
+            required: true
+        },
         hsnCode: {
             type: String,
             required: true

@@ -51,7 +51,6 @@ const validateDebitNote = async(debitNoteData) => {
   // Use shared product validator with debit-specific options
   validateProductDetails(debitNoteData.productDetails, {
     requireDebitQuantity: true,
-    requireLotNumber: true,
     requireReasonField: 'debit',
      quantityField: 'totalQuantity'
   });

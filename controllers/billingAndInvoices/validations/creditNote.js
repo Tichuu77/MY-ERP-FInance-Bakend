@@ -52,7 +52,6 @@ const validateCreditNote = async (creditNoteData) => {
   // Use shared product validator with credit-specific options
   validateProductDetails(creditNoteData.productDetails, {
     requireCreditQuantity: true,
-    requireLotNumber: true,
     requireReasonField: 'credit',
     quantityField: 'totalQuantity'
   });

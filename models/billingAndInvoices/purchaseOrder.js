@@ -96,6 +96,10 @@ const purchaseOrderSchema = new mongoose.Schema({
             type: String,
             required: true
         },
+        lotNumber: {
+            type: String,
+            required: true
+        },
         hsnCode: {
             type: String,
             required: true

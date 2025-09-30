@@ -235,7 +235,6 @@ const validateProductDetails = (products, options = {}) => {
     requireCreditQuantity = false,
     requireDebitQuantity = false,
     requirePurchaseOrderNumber = false,
-    requireLotNumber = false,
     requireGSTBreakdown = false,
     requireReasonField = null, // 'credit' or 'debit'
     quantityField = 'quantity'
@@ -259,10 +258,9 @@ const validateProductDetails = (products, options = {}) => {
       throw new Error400(`${productLabel}: Amount must be > 0`);
     }
     
-    // Optional: Lot number (for credit/debit notes)
-    if(requireLotNumber){
-      if (!p.lotNumber) throw new Error400(`${productLabel}: Lot number is required`);
-    }
+    
+    if (!p.lotNumber) throw new Error400(`${productLabel}: Lot number is required`);
+   
     // Optional: Total quantity (for credit/debit notes)
     if (p.totalQuantity !== undefined) {
       if (!p.totalQuantity) throw new Error400(`${productLabel}: Total quantity is required`);
