@@ -2,6 +2,7 @@
 
 const updateBankAccountFunc = (bankAccount, obj) => {
     if(!obj) return bankAccount;
+     if (obj.companyName) bankAccount.companyName = obj.companyName;
      if (obj.bankAccountName) bankAccount.bankAccountName = obj.bankAccountName;
      if (obj.bankBranchName) bankAccount.bankBranchName = obj.bankBranchName;
      if (obj.accountNumber) bankAccount.accountNumber = obj.accountNumber;

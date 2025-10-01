@@ -1,6 +1,11 @@
 const mongoose = require('mongoose');
 
 const bankAccountSchema = new mongoose.Schema({
+    companyName: {
+        type: String,
+        required: true,
+        enum: ['surgisol', 'envirosolution', 'unisol', 'ignitesphere']
+    },
     bankAccountName: {
         type: String,
         required: true

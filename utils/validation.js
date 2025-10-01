@@ -113,6 +113,15 @@ const validateTime = (time) => {
     const re = /^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(am|pm)$/i;
     return re.test(String(time).trim());
 }
+
+const validateCompanyName = (companyName) => {
+  if (!companyName) {
+    throw new Error400("Company name is required to generate document number");
+  }
+  if (!["surgisol", "envirosolution", "unisol", "ignitesphere"].includes(companyName.toLowerCase())) {
+    throw new Error400("Invalid company name");
+  }
+}
 module.exports = {validEmail,
                   validPhone,
                   uniqueEmail, 
@@ -129,4 +138,5 @@ module.exports = {validEmail,
                   validatePincode,
                   validateImcrCode,
                   validateTime,
+                  validateCompanyName,
                 };

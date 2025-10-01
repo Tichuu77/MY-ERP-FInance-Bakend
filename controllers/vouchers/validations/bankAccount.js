@@ -1,7 +1,8 @@
 const Error400 = require("../../../errors/Error400");
-const { validateAccountNumber, validateIfsc } = require("../../../utils/validation");
+const { validateAccountNumber, validateIfsc, validateCompanyName } = require("../../../utils/validation");
 
 const validateBankAccount = (bankaccount) => {
+    validateCompanyName(bankaccount.companyName);
     if (!bankaccount.bankAccountName) throw new Error400("Bank account name is required");
     if (!bankaccount.bankBranchName) throw new Error400("Bank branch name is required");
     if (!bankaccount.accountNumber) throw new Error400("Account number is required");
