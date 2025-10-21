@@ -25,6 +25,10 @@ class Permissions {
         id: 'userRead',
         allowedRoles: [roles.financeManager, roles.financeAccountant, roles.financeExecutive],
       },
+      userDelete: {
+        id: 'userDelete',
+        allowedRoles: [roles.financeManager],
+      },
 
       // OurCompany Permissions
       ourCompanyCreate: {

@@ -1,17 +1,17 @@
-const Error400 = require("../errors/Error400");
-const Error404 = require("../errors/Error404");
-const User = require("../models/user");
-const EmailSender = require("../services/emailSender");
-const ApiResponseHandler = require("../utils/responseHandler");
-const { validEmail } = require("../utils/validation");
+const Error400 = require("../../errors/Error400");
+const Error404 = require("../../errors/Error404");
+const User = require("../../models/core/user");
+const EmailSender = require("../../services/emailSender");
+const ApiResponseHandler = require("../../utils/responseHandler");
+const { validEmail } = require("../../utils/validation");
 
 const login = async (req, res) => {
    try{
-    const { email, password, role } = req.body;
-    const user = await User.findOne({ email, role });
+    const { email, password } = req.body;
+    const user = await User.findOne({ email});
 
     if (!user) {
-      throw new Error400("Invalid email or password or role");
+      throw new Error400("Invalid email or password");
     }
 
     const isPasswordValid = await user.comparePassword(password);

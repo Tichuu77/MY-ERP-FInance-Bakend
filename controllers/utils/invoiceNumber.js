@@ -1,5 +1,5 @@
-const InvoiceNumber = require("../models/invoiceNumber");
-const ApiResponseHandler = require("../utils/responseHandler");
+const InvoiceNumber = require("../../models/utils/invoiceNumber");
+const ApiResponseHandler = require("../../utils/responseHandler");
 
 const generateInvoiceNumber = async (req, res) => {
   try {

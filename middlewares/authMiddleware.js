@@ -2,7 +2,7 @@
 const ApiResponseHandler = require('../utils/responseHandler');
 const Error401 = require('../errors/Error401');
 const jwt = require('jsonwebtoken');
-const User = require('../models/user');
+const User = require('../models/core/user');
 
 /**
  * Authenticates and fills the request with the user if it exists.

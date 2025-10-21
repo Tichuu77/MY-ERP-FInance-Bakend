@@ -20,7 +20,7 @@ const userSchema =  new mongoose.Schema({
      },
      password:{
         type: String,
-        required: true
+        required: true,
      },
      joiningDate: {
         type: Date,
@@ -37,6 +37,13 @@ const userSchema =  new mongoose.Schema({
         unique: true,
         maxlength: 10,
         minlength: 4,
+        validate: {
+            validator: function(v) {
+                // Alphanumeric check
+                return /^[a-zA-Z0-9]+$/.test(v);
+            },
+            message: props => `User ID must be alphanumeric`
+        }
      },
      phoneNumber:{
         type: String,
@@ -55,6 +62,10 @@ const userSchema =  new mongoose.Schema({
      },
      otp: {
         type: String
+     },
+     company:{
+         type: mongoose.Schema.Types.ObjectId,
+         ref: 'Companies',
      }
 })
 

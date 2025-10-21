@@ -2,11 +2,11 @@ const mongoose = require('mongoose');
 
  
 
-const ourCompaniesSchema = new mongoose.Schema({
+const companiesSchema = new mongoose.Schema({
     companyName:{
      type:String,
      required:true,
-     enum:['surgisol','envirosolution','unisol','ignitesphere'],
+     trim: true
     },
     companyBranchLocation: {
         type: String,
@@ -66,67 +66,23 @@ const ourCompaniesSchema = new mongoose.Schema({
         max: 6,
         min: 1
     },
-    bankName: {
-        type: String,
-        required: true,
-        trim: true
-    },
-    accountNumber: {
-        type: String,
-        required: true,
-        trim: true,
-    },
-    ifscCode: {
-        type: String,
-        required: true,
-        trim: true,
-    },
-    bankBranchName: {
-        type: String,
-        required: true,
-        trim: true
-    },
-    bankManagerName: {
-        type: String,
-        trim: true
-    },
-    bankEmailId: {
-        type: String,
-        required: true,
-        trim: true,
-    },
-    imcrCode: {
-        type: String,
-        required: true,
-        trim: true
-    },
-    accountType: {
-        type: String,
-        required: true,
-        enum: ['savings', 'current', 'overdraft', 'cashcredit', 'other'],
-    },
-    contactNumber: {
-        type: String,
-        required: true,
-        trim: true,
-    }
-
+    
 
 });
 
 
 
-ourCompaniesSchema.set('timestamps', true);
+companiesSchema.set('timestamps', true);
 
-ourCompaniesSchema.toJSON = function () {
+companiesSchema.toJSON = function () {
     const { __v, _id, ...object } = this.toObject();
     object.id = _id;
     return object;
 };
 
-ourCompaniesSchema.index({ companyName: 1, companyBranchLocation: 1 });
+companiesSchema.index({ companyName: 1, companyBranchLocation: 1 });
 
 
 
-const OurCompanies = mongoose.model('OurCompanies', ourCompaniesSchema);
-module.exports = OurCompanies;
+const Companies = mongoose.model('Companies', companiesSchema);
+module.exports = Companies;

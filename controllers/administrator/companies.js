@@ -1,9 +1,9 @@
-const OurCompanies = require("../models/ourCompanies");
-const { checkAllRequiredFields, validateGst, validateCin, validPhone, checkUniqueForField, validateAccountNumber, validatePincode, validEmail, validateIfsc, validateImcrCode } = require("../utils/validation");
-const Error400 = require("../errors/Error400");
-const Error404 = require("../errors/Error404");
-const ApiResponseHandler = require("../utils/responseHandler");
-const cloudinaryServices = require("../services/cloudinary");
+const OurCompanies = require("../../models/core/companies");
+const { checkAllRequiredFields, validateGst, validateCin, validPhone, checkUniqueForField, validateAccountNumber, validatePincode, validEmail, validateIfsc, validateImcrCode } = require("../../utils/validation");
+const Error400 = require("../../errors/Error400");
+const Error404 = require("../../errors/Error404");
+const ApiResponseHandler = require("../../utils/responseHandler");
+const cloudinaryServices = require("../../services/cloud");
 const { default: mongoose } = require("mongoose");
 
 const addCompany = async (req, res) => {

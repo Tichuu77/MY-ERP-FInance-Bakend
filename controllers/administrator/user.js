@@ -1,39 +1,23 @@
-const User = require("../models/user");
-const ApiResponseHandler = require("../utils/responseHandler");
+const User = require("../../models/core/user");
+const ApiResponseHandler = require("../../utils/responseHandler");
 const { validEmail,
     validPhone,
     uniqueEmail,
     checkUniqueForField, 
-    checkAllRequiredFields} = require("../utils/validation");
-const Error400 = require("../errors/Error400");
-const Error404 = require("../errors/Error404");
-const { cloudinary } = require("../config/cloudinary");
+    } = require("../../utils/validation");
+const Error400 = require("../../errors/Error400");
+const Error404 = require("../../errors/Error404");
 const { default: mongoose } = require("mongoose");
-const cloudinaryServices = require("../services/cloudinary");
+const cloudServices = require("../../services/cloud");
 
 
 
 const createUser = async (req, res) => {
+    let uploadResult = null;
     try {
         const { userName, email, password, userId, phoneNumber, role, fullName, status,joiningDate } = req.body;
 
-        if (!req.file || !req.file.path) {
-            throw new Error400('No image file uploaded');
-        }
-        const profileImage = req.file.path;
-
-        checkAllRequiredFields({
-            userName,
-            email,
-            password,
-            userId,
-            phoneNumber,
-            role,
-            fullName,
-            profileImage,
-            status,
-            joiningDate
-        });
+        if (!req.file) throw new Error400("No image file uploaded");
 
         if (!validEmail(email)) {
             throw new Error400("Please enter a valid email address");
@@ -43,21 +27,13 @@ const createUser = async (req, res) => {
             throw new Error400("Please enter a valid phone number");
         }
 
-        if (await uniqueEmail(email, User)) {
-            throw new Error400("Email already exists");
-        }
+    if(req.file){
+     uploadResult = await cloudServices.upload(
+      req.file.buffer,
+      req.file.mimetype
+    );
+}
 
-        if (await checkUniqueForField("phoneNumber", phoneNumber, User)) {
-            throw new Error400("Phone number already exists");
-        }
-
-        if (await checkUniqueForField("userId", userId, User)) {
-            throw new Error400("User ID already exists");
-        }
-
-        if (userId.length < 4 || userId.length > 10 || !userId.match(/^[a-zA-Z0-9]+$/)) {
-            throw new Error400("User ID must be alphanumeric and between 4 and 10 characters long");
-        }
         const newUser = await User.create({
             userName,
             email,
@@ -66,7 +42,7 @@ const createUser = async (req, res) => {
             phoneNumber,
             role,
             fullName,
-            profileImage,
+            profileImage: uploadResult?.secure_url,
             status,
             joiningDate
         });
@@ -78,11 +54,11 @@ const createUser = async (req, res) => {
     catch (err) {
        if(process.env.NODE_ENV === "development") console.log(err);
         // Cleanup uploaded file if something failed
-        if (req.file && req.file.filename) {
+        if (uploadResult) {
             try {
-                await cloudinary.uploader.destroy(req.file.filename, { resource_type: "image" });
-            } catch (cloudErr) {
-               if(process.env.NODE_ENV === "development") console.error("Cloudinary cleanup failed:", cloudErr);
+                await cloudServices.delete(uploadResult.secure_url);
+            } catch (err) {
+                if(process.env.NODE_ENV === "development") console.log(err);
             }
         }
         ApiResponseHandler.error(req, res, err);
@@ -135,11 +111,11 @@ const getAllUsers = async (req, res) => {
 }
 
 const updateUser = async (req, res) => {
+    let uploadResult = null;
     try {
         const id = req.params.id
           const { userName, email, password, userId, phoneNumber, role, fullName, status,joiningDate } = req.body;
-        const profileImage = req.file?.path
-
+        
         if (!id) {
             throw new Error400("User ID is required");
         }
@@ -157,9 +133,6 @@ const updateUser = async (req, res) => {
             if (!validEmail(email)) {
                 throw new Error400("Please enter a valid email address");
             }
-            if (await uniqueEmail(email, User, user)) {
-                throw new Error400("Email already exists");
-            }
             user.email = email
         }
 
@@ -167,32 +140,26 @@ const updateUser = async (req, res) => {
             if (!validPhone(phoneNumber)) {
                 throw new Error400("Please enter a valid phone number");
             }
-            if (await checkUniqueForField("phoneNumber", phoneNumber, User, user)) {
-                throw new Error400("Phone number already exists");
-            }
             user.phoneNumber = phoneNumber
         }
 
 
-        if (userId) {
-            if (userId.length < 4 || userId.length > 10 || !userId.match(/^[a-zA-Z0-9]+$/)) {
-                throw new Error400("User ID must be alphanumeric and between 4 and 10 characters long");
-            }
+        if (userId)  user.userId = userId
 
-            if (await checkUniqueForField("userId", userId, User, user)) {
-                throw new Error400("User ID already exists");
-            }
-            user.userId = userId
-        }
-
-        if (profileImage) {
+        if (req.file) {
             try{
-                 await cloudinaryServices.deleteFromCloudinary(user.profileImage)
+            uploadResult = await cloudServices.upload(
+                req.file.buffer,
+                req.file.mimetype
+            );
+            if(uploadResult && uploadResult.secure_url){
+             await cloudServices.delete(user.profileImage)
+             user.profileImage = uploadResult.secure_url
             }
+        }
             catch(err){
                 console.log(err)
             }
-            user.profileImage = profileImage
         }
 
 
@@ -220,13 +187,34 @@ const updateUser = async (req, res) => {
     catch (err) {
        if(process.env.NODE_ENV === "development") console.log(err);
         // Cleanup uploaded file if something failed
-        if (req.file && req.file.filename) {
+        if (uploadResult) {
             try {
-                await cloudinary.uploader.destroy(req.file.filename, { resource_type: "image" });
-            } catch (cloudErr) {
-                if(process.env.NODE_ENV === "development") console.error("Cloudinary cleanup failed:", cloudErr);
+                await cloudServices.delete(uploadResult.secure_url);
+            } catch (err) {
+                if(process.env.NODE_ENV === "development") console.log(err);
             }
         }
+        ApiResponseHandler.error(req, res, err);
+    }
+}
+
+const deleteUser = async (req, res) => {
+    try {
+        const  userId = req.params.id;
+        if (!userId) {
+            throw new Error400("User ID is required");
+        }
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            throw new Error400("Invalid User ID");
+        }
+        const user = await User.findByIdAndDelete(userId);
+        if (!user) {
+            throw new Error404("User not found");
+        }
+        ApiResponseHandler.success(req, res, null, "User deleted successfully");
+    }
+    catch (err) {
+        if(process.env.NODE_ENV === "development") console.log(err);
         ApiResponseHandler.error(req, res, err);
     }
 }
@@ -237,4 +225,5 @@ module.exports = {
     getUser,
     getAllUsers,
     updateUser,
+    deleteUser
 }

@@ -329,6 +329,18 @@ const validateProductDetails = (products, options = {}) => {
       if (p.igst > 0 && (p.cgst > 0 || p.sgst > 0)) {
         throw new Error400(`${productLabel}: Only IGST or (CGST + SGST) can apply`);
       }
+
+      const totalGST = Number(p.igst) + Number(p.cgst) + Number(p.sgst);
+      if (totalGST <= 0) {
+        throw new Error400(`${productLabel}: At least one GST value must be > 0`);
+      }
+      const expectedTotal = Number(p.rate) * Number(p.quantity) * (1 + totalGST / 100);
+      const actualTotal = p.totalAmount  ;
+      if (Math.round(expectedTotal) !== Math.round(actualTotal)) {
+        throw new Error400(
+          `${productLabel}: Total amount must equal Rate x Quantity x (1 + GST%)`
+        );
+      }
     }
     
     // Conditional: Reason for Credit/Debit Note
